@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{
+  --phone-h:clamp(560px,calc(100svh - 120px),844px);
   --page:#0D0F12;--card:#181B20;--border:#2A2F36;--div:#252A30;
   --text:#F3F5F7;--sec:#C9CED4;--muted:#9CA3AB;
   --lime:#C8F23C;--lime-hi:#D4F56A;--lime-soft:#243015;--volt:#EAFF00;--orange:#FF8A3D;--orange-text:#FFA869;
@@ -66,7 +67,7 @@ kbd{font:600 12px Inter,sans-serif;border:1px solid var(--border);border-bottom-
 .col-label.prop i{background:var(--lime)}
 
 /* phone frame */
-.phone{width:min(390px,100%);border-radius:44px;background:var(--page);overflow:clip;box-shadow:0 0 0 10px #1A1D22,0 0 0 11px var(--border),0 24px 60px rgba(0,0,0,.5);margin:11px 0}
+.phone{position:relative;width:min(390px,100%);height:var(--phone-h);border-radius:44px;background:var(--page);overflow:hidden;box-shadow:0 0 0 10px #1A1D22,0 0 0 11px var(--border),0 24px 60px rgba(0,0,0,.5);margin:11px 0}
 
 .caption{margin:40px auto 0;max-width:860px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 22px;display:grid;gap:14px}
 .caption div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px}
@@ -90,6 +91,7 @@ footer.site-foot{margin-top:64px;border-top:1px solid var(--div);padding-top:24p
   .wrap{padding:28px 0 40px}
   .site-head,.intro-text,.controls,.pair-title,.caption,footer.site-foot,h2.sec{margin-left:16px;margin-right:16px}
   .caption{margin-left:16px;margin-right:16px}
+  :root{--phone-h:clamp(520px,calc(100svh - 72px),844px)}
   .phone{border-radius:0;box-shadow:none;margin:0;width:100%;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
   .stage{gap:28px}
   .stage.one,.stage.two{grid-template-columns:minmax(0,1fr)}
@@ -98,7 +100,10 @@ footer.site-foot{margin-top:64px;border-top:1px solid var(--div);padding-top:24p
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 /* ---------- phone screens ---------- */
-.scr{position:relative;min-height:844px;padding:28px 18px 28px;background:var(--page);color:var(--text);display:flex;flex-direction:column;gap:16px;font-size:14px;line-height:1.45}
+.vp{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3D434B transparent;border-radius:inherit}
+.vp:focus-visible{outline:3px solid var(--lime);outline-offset:-3px}
+.vp::-webkit-scrollbar{width:6px}.vp::-webkit-scrollbar-thumb{background:#3D434B;border-radius:3px}
+.scr{min-height:100%;padding:28px 18px 28px;background:var(--page);color:var(--text);display:flex;flex-direction:column;gap:16px;font-size:14px;line-height:1.45}
 .scr .body{display:flex;flex-direction:column;gap:16px}
 .scr h1,.scr h2,.scr p{margin:0}
 .scr .head{display:flex;flex-direction:column;gap:4px}
@@ -181,7 +186,7 @@ legend.h15{padding:0;margin:0 0 6px}
 
 /* info dialog */
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.65);display:flex;flex-direction:column;justify-content:flex-end;z-index:2}
-.sheet{position:sticky;bottom:0;width:100%;background:var(--card);border-radius:22px 22px 0 0;padding:20px 20px 28px;display:flex;flex-direction:column;gap:16px;border-top:1px solid var(--border)}
+.sheet{width:100%;max-height:85%;overflow-y:auto;background:var(--card);border-radius:22px 22px 0 0;padding:20px 20px 28px;display:flex;flex-direction:column;gap:16px;border-top:1px solid var(--border)}
 .sheet .ttl{font:600 22px/1.2 var(--cond)}
 .sheet p{font-size:15px;line-height:1.55}
 .close{width:44px;height:44px;border:none;background:var(--chip);border-radius:22px;color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
@@ -206,7 +211,7 @@ legend.h15{padding:0;margin:0 0 6px}
         <a class="jump" href="#compare">Go to the five pairs ↓</a>
       </div>
       <div class="col">
-        <div class="phone" data-frame="home"></div>
+        <div class="phone" data-screen="home" data-label="Home"></div>
       </div>
     </section>
 
@@ -220,7 +225,7 @@ legend.h15{padding:0;margin:0 0 6px}
             <button class="mode" data-mode="proposal" aria-pressed="false">My proposal</button>
             <button class="mode" data-mode="side" aria-pressed="false">Side by side</button>
           </div>
-          <span class="hint">Tip: <kbd>←</kbd> <kbd>→</kbd> switch pairs</span>
+          <span class="hint">Scroll inside each phone. <kbd>←</kbd> <kbd>→</kbd> switch pairs</span>
         </div>
       </div>
       <h3 class="pair-title" id="pair-title"></h3>
@@ -779,7 +784,18 @@ function writeHash() {
 function paintScreen(key) {
   const el = document.querySelector('[data-screen="' + key + '"]');
   if (!el) return;
-  el.innerHTML = SCREENS[key](key, S[key] || {});
+  let vp = el.querySelector(':scope > .vp');
+  if (!vp) {
+    vp = document.createElement('div');
+    vp.className = 'vp';
+    vp.tabIndex = 0;
+    vp.setAttribute('role', 'region');
+    vp.setAttribute('aria-label', (el.dataset.label || 'Phone') + ' screen, scrolls on its own');
+    el.appendChild(vp);
+  }
+  const top = vp.scrollTop;
+  vp.innerHTML = SCREENS[key](key, S[key] || {});
+  vp.scrollTop = top;
 }
 
 function render(announce) {
@@ -795,7 +811,7 @@ function render(announce) {
   const stage = document.getElementById('stage');
   stage.className = 'stage ' + (cols.length === 2 ? 'two' : 'one');
   stage.innerHTML = cols.map((c) =>
-    `<figure class="col" aria-label="${c.label}: ${P.short}"><figcaption class="col-label ${c.cls}"><i aria-hidden="true"></i>${c.label}</figcaption><div class="phone" data-screen="${c.key}"></div></figure>`).join('');
+    `<figure class="col" aria-label="${c.label}: ${P.short}"><figcaption class="col-label ${c.cls}"><i aria-hidden="true"></i>${c.label}</figcaption><div class="phone" data-screen="${c.key}" data-label="${c.label}"></div></figure>`).join('');
   cols.forEach((c) => paintScreen(c.key));
   document.getElementById('caption').innerHTML = `<dl>
     <div><dt>Idea tested</dt><dd>${P.idea}</dd></div>
@@ -885,7 +901,7 @@ document.addEventListener('keydown', (e) => {
 window.addEventListener('hashchange', () => { readHash(); render(false); });
 
 /* ---------- start ---------- */
-document.querySelector('[data-frame="home"]').innerHTML = SCREENS.home('home');
+paintScreen('home');
 readHash();
 render(false);
 if (/pair=/.test(location.hash)) document.getElementById('compare').scrollIntoView({ block: 'start' });
