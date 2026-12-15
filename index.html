@@ -102,8 +102,6 @@ footer.site-foot{margin-top:64px;border-top:1px solid var(--div);padding-top:24p
 body.idle-hint .scr :is([data-act]:not([data-act="dead"]),label.sw,label.opt){animation:tapGlow 1.6s ease-in-out infinite;outline:2px solid rgba(200,242,60,.95);outline-offset:4px;border-radius:8px;position:relative;z-index:1}
 body.idle-hint .scr :is(.info,.close){border-radius:22px}
 body.idle-hint .scr [inert] :is([data-act],label){animation:none;outline:none;box-shadow:none}
-.tap-note{display:inline-flex;align-items:center;gap:6px}
-.tap-note i{width:14px;height:14px;border-radius:5px;box-shadow:0 0 0 2px rgba(200,242,60,.9),0 0 8px 2px rgba(200,242,60,.4)}
 @media (prefers-reduced-motion:reduce){
   body.idle-hint .scr :is([data-act]:not([data-act="dead"]),label.sw,label.opt){animation:none;box-shadow:0 0 14px 4px rgba(200,242,60,.35)}
   body.idle-hint .scr [inert] :is([data-act],label){box-shadow:none}
@@ -236,7 +234,7 @@ legend.h15{padding:0;margin:0 0 6px}
             <button class="mode" data-mode="proposal" aria-pressed="false">My proposal</button>
             <button class="mode" data-mode="side" aria-pressed="false">Side by side</button>
           </div>
-          <span class="hint">Scroll inside each phone. <span class="tap-note"><i aria-hidden="true"></i>Pause for a moment and the parts you can tap will glow.</span> <kbd>←</kbd> <kbd>→</kbd> switch pairs</span>
+          <span class="hint">Scroll inside each phone. <kbd>←</kbd> <kbd>→</kbd> switch pairs</span>
         </div>
       </div>
       <h3 class="pair-title" id="pair-title"></h3>
