@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From tracking to acting: wearable data prototype</title>
+<meta name="description" content="Research prototype comparing how fitness apps present wearable data today with a proposed design. Synthetic data only.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#0D0F12;--card:#181B20;--border:#2A2F36;--div:#252A30;
+  --text:#F3F5F7;--sec:#C9CED4;--muted:#9CA3AB;
+  --lime:#C8F23C;--lime-hi:#D4F56A;--lime-soft:#243015;--volt:#EAFF00;--orange:#FF8A3D;--orange-text:#FFA869;
+  --chip:#22262C;--track:#2C3138;--btn-border:#3D434B;
+  --cond:'Barlow Condensed',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--page)}
+body{margin:0;background:var(--page);color:var(--text);font:400 16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+:focus{outline:none}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px;border-radius:6px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;background:var(--lime);color:var(--page);padding:12px 16px;border-radius:10px;font-weight:600;z-index:10;text-decoration:none}
+.skip:focus{top:12px}
+
+/* ---------- page ---------- */
+.wrap{max-width:1040px;margin:0 auto;padding:40px 24px 48px}
+.site-head h1{font:600 clamp(34px,5vw,48px)/1.05 var(--cond);margin:0 0 12px;letter-spacing:.01em}
+.site-head p{margin:0;color:var(--sec);max-width:66ch}
+.site-head .by{margin-top:8px;color:var(--muted);font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--page);background:var(--lime);border-radius:999px;padding:4px 10px;margin-bottom:14px}
+section{margin-top:48px}
+h2.sec{font:600 30px/1.1 var(--cond);margin:0 0 8px}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:start}
+.intro p{color:var(--sec);max-width:48ch;margin:0 0 16px}
+.intro .jump{display:inline-flex;align-items:center;min-height:44px;color:var(--lime);font-weight:600;text-decoration:none}
+.intro .jump:hover{color:var(--lime-hi)}
+.intro-text{position:sticky;top:24px}
+
+.controls{display:flex;flex-direction:column;gap:16px;margin:20px 0 28px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--sec);font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tab .n{font:600 18px/1 var(--cond);color:var(--muted)}
+.tab:hover{border-color:#3D434B;color:var(--text)}
+.tab[aria-current="true"]{background:var(--lime);border-color:var(--lime);color:var(--page)}
+.tab[aria-current="true"] .n{color:var(--page)}
+.modebar{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.seg-group{display:inline-flex;gap:4px;padding:4px;background:var(--div);border-radius:14px}
+.mode{min-height:44px;padding:8px 16px;border:none;border-radius:10px;background:transparent;color:var(--sec);font-weight:600;font-size:14px;cursor:pointer}
+.mode:hover{color:var(--text)}
+.mode[aria-pressed="true"]{background:var(--card);color:var(--text);box-shadow:inset 0 0 0 1px var(--border)}
+.hint{font-size:13px;color:var(--muted)}
+kbd{font:600 12px Inter,sans-serif;border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--sec)}
+
+.pair-title{font:600 24px/1.2 var(--cond);margin:0 0 16px;color:var(--text)}
+.pair-title span{color:var(--muted)}
+.stage{display:grid;gap:40px;justify-content:center;align-items:start}
+.stage.two{grid-template-columns:repeat(2,minmax(0,410px))}
+.stage.one{grid-template-columns:minmax(0,410px)}
+.col{margin:0;display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0}
+.col-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--sec);margin:0}
+.col-label i{width:10px;height:10px;border-radius:5px;background:var(--muted)}
+.col-label.prop i{background:var(--lime)}
+
+/* phone frame */
+.phone{width:min(390px,100%);border-radius:44px;background:var(--page);overflow:clip;box-shadow:0 0 0 10px #1A1D22,0 0 0 11px var(--border),0 24px 60px rgba(0,0,0,.5);margin:11px 0}
+
+.caption{margin:40px auto 0;max-width:860px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 22px;display:grid;gap:14px}
+.caption div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px}
+.caption dt{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+.caption dd{margin:0;color:var(--text)}
+.caption .ph{color:var(--muted);font-style:italic;border:1px dashed var(--btn-border);border-radius:8px;padding:4px 10px;justify-self:start}
+.caption dl{margin:0;display:grid;gap:14px}
+
+footer.site-foot{margin-top:64px;border-top:1px solid var(--div);padding-top:24px;color:var(--muted);font-size:14px;max-width:80ch}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#F3F5F7;color:var(--page);font-weight:600;font-size:14px;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:20}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:899px){
+  .stage.two{grid-template-columns:minmax(0,410px)}
+  .intro{grid-template-columns:minmax(0,1fr)}
+  .intro-text{position:static}
+  .caption div{grid-template-columns:minmax(0,1fr);gap:4px}
+}
+@media (max-width:460px){
+  .wrap{padding:28px 0 40px}
+  .site-head,.intro-text,.controls,.pair-title,.caption,footer.site-foot,h2.sec{margin-left:16px;margin-right:16px}
+  .caption{margin-left:16px;margin-right:16px}
+  .phone{border-radius:0;box-shadow:none;margin:0;width:100%;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+  .stage{gap:28px}
+  .stage.one,.stage.two{grid-template-columns:minmax(0,1fr)}
+  .col-label{padding:0 16px;align-self:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- phone screens ---------- */
+.scr{position:relative;min-height:844px;padding:28px 18px 28px;background:var(--page);color:var(--text);display:flex;flex-direction:column;gap:16px;font-size:14px;line-height:1.45}
+.scr .body{display:flex;flex-direction:column;gap:16px}
+.scr h1,.scr h2,.scr p{margin:0}
+.scr .head{display:flex;flex-direction:column;gap:4px}
+.scr .ttl{font:600 30px/1.1 var(--cond)}
+.scr .ttl.s28{font-size:28px}
+.s13m{font-size:13px;color:var(--muted)}
+.s12m{font-size:12px;line-height:1.5;color:var(--muted)}
+.s11m{font-size:11px;line-height:1.4;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card.t{padding:14px;gap:6px}
+.card.l{padding:18px}
+.card.sm{border-radius:14px;padding:12px;gap:4px}
+.lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.big{font-family:var(--cond);font-weight:600;line-height:1.05}
+.unit{font:500 14px Inter,sans-serif;color:var(--muted)}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.eyebrow.lime{color:var(--lime)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.bar{height:6px;border-radius:3px;background:var(--track)}
+.bar>i{display:block;height:100%;border-radius:3px;background:var(--lime)}
+.stages{display:flex;height:10px;border-radius:5px;overflow:hidden}
+.p14{font-size:14px;line-height:1.55;color:var(--sec)}
+.p15{font-size:15px;line-height:1.6}
+.p13{font-size:13px;line-height:1.5;color:var(--sec)}
+.h16{font-size:16px;font-weight:600}
+.h15{font-size:15px;font-weight:600}
+.h14{font-size:14px;font-weight:600}
+.info{width:44px;height:44px;margin:-12px -12px 0 0;border:none;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;border-radius:22px}
+.info:hover{color:var(--lime)}
+span.info{cursor:default}
+span.info:hover{color:var(--muted)}
+.lnk{min-height:44px;border:none;background:none;padding:0;color:var(--lime);font:600 13px Inter,sans-serif;display:inline-flex;align-items:center;gap:4px;cursor:pointer;align-self:flex-start;text-decoration:none}
+.lnk:hover{color:var(--lime-hi)}
+.lnk.s14{font-size:14px}.lnk.s15{font-size:15px}
+.dash{background:var(--card);border:1px dashed var(--btn-border);border-radius:16px;padding:14px;display:flex;align-items:center;justify-content:center}
+.chip{font-size:11px;font-weight:600;color:var(--sec);background:var(--chip);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.soft{background:var(--lime-soft);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.soft .eyebrow{color:var(--lime-hi)}
+.grey{background:var(--chip);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.seg2{display:flex;gap:6px;background:var(--div);border-radius:12px;padding:4px}
+.seg2 button{min-height:44px;flex:1;border:none;border-radius:10px;background:transparent;color:var(--text);font:600 14px Inter,sans-serif;cursor:pointer}
+.seg2 button[aria-pressed="true"]{background:var(--card)}
+.ev{min-height:44px;border:none;background:none;padding:0;font:600 14px Inter,sans-serif;color:var(--lime);display:flex;align-items:center;gap:6px;cursor:pointer;text-align:left;align-self:flex-start}
+.ev:hover{color:var(--lime-hi)}
+.btn{min-height:48px;border-radius:12px;font:600 15px Inter,sans-serif;cursor:pointer;flex:1}
+.btn.pri{border:none;background:var(--lime);color:var(--page)}
+.btn.pri:hover{background:var(--lime-hi)}
+.btn.sec{border:1px solid var(--btn-border);background:var(--card);color:var(--text)}
+.feel{min-height:44px;flex:1;border:1px solid var(--btn-border);border-radius:10px;background:var(--card);font:600 14px Inter,sans-serif;color:var(--text);cursor:pointer}
+.feel[aria-pressed="true"]{background:var(--lime);border-color:var(--lime);color:var(--page)}
+.sw{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:14px;font-weight:600;cursor:pointer}
+.sw.top{align-items:flex-start;font-weight:400}
+.sw input{width:20px;height:20px;accent-color:var(--lime);margin:0;flex-shrink:0;cursor:pointer}
+.sw.top input{margin-top:2px}
+.sw .d{display:flex;flex-direction:column;gap:2px}
+.opt{min-height:44px;display:flex;align-items:center;gap:10px;font-size:14px;cursor:pointer}
+.opt input{width:18px;height:18px;accent-color:var(--lime);margin:0;cursor:pointer}
+fieldset{border:none;margin:0;padding:0;min-width:0}
+legend.h15{padding:0;margin:0 0 6px}
+.chart{display:block;width:100%;height:auto}
+.chart text{font-family:Inter,system-ui,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:var(--sec);border-top:1px solid var(--div);padding-top:10px;margin:0;padding-left:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.sw-dot{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1.5px var(--card),0 0 0 2.5px #0D0F12;display:inline-block}
+.sw-band{width:16px;height:10px;border-radius:3px;display:inline-block}
+.sw-gap{width:16px;height:0;border-top:2px dotted var(--muted);display:inline-block}
+.sw-line{width:16px;height:0;border-top:2px dashed var(--orange-text);display:inline-block}
+.notif{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.notif .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.ico{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stepn{width:30px;height:30px;border-radius:15px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pill{width:24px;height:24px;border-radius:12px;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;background:var(--chip);color:var(--sec)}
+.pill.on{background:var(--lime);color:var(--page)}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12px;margin:0}
+.cmp th,.cmp td{text-align:left;padding:2px 0;font-weight:600}
+.cmp th[scope="row"]{color:var(--muted);font-weight:400}
+.cmp table{width:100%;border-collapse:collapse}
+
+/* info dialog */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.65);display:flex;flex-direction:column;justify-content:flex-end;z-index:2}
+.sheet{position:sticky;bottom:0;width:100%;background:var(--card);border-radius:22px 22px 0 0;padding:20px 20px 28px;display:flex;flex-direction:column;gap:16px;border-top:1px solid var(--border)}
+.sheet .ttl{font:600 22px/1.2 var(--cond)}
+.sheet p{font-size:15px;line-height:1.55}
+.close{width:44px;height:44px;border:none;background:var(--chip);border-radius:22px;color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.close:hover{background:#2C3138}
+</style>
+</head>
+<body>
+<a class="skip" href="#compare">Skip to the comparisons</a>
+<div class="wrap">
+  <header class="site-head">
+    <span class="tag">Research prototype</span>
+    <h1>From tracking to acting: wearable data prototype</h1>
+    <p>A research prototype for a university report. It compares how fitness apps show wearable data today with five design changes, using synthetic data for one person over four weeks.</p>
+    <p class="by">Ionut George Adadi · BUU44712 Digital Entrepreneurship &amp; AI, Trinity College Dublin</p>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="intro-h">
+      <div class="intro-text">
+        <h2 class="sec" id="intro-h">The starting point</h2>
+        <p>This is the home screen both versions share: Sunday 29 October, at the end of four weeks of wearable data from one synthetic user. Each pair below opens a different task from here.</p>
+        <a class="jump" href="#compare">Go to the five pairs ↓</a>
+      </div>
+      <div class="col">
+        <div class="phone" data-frame="home"></div>
+      </div>
+    </section>
+
+    <section id="compare" aria-labelledby="compare-h" tabindex="-1">
+      <h2 class="sec" id="compare-h">Compare the pairs</h2>
+      <div class="controls">
+        <nav aria-label="Pairs"><div class="tabs" id="tabs"></div></nav>
+        <div class="modebar">
+          <div class="seg-group" role="group" aria-label="View" id="modes">
+            <button class="mode" data-mode="today" aria-pressed="false">Apps today</button>
+            <button class="mode" data-mode="proposal" aria-pressed="false">My proposal</button>
+            <button class="mode" data-mode="side" aria-pressed="false">Side by side</button>
+          </div>
+          <span class="hint">Tip: <kbd>←</kbd> <kbd>→</kbd> switch pairs</span>
+        </div>
+      </div>
+      <h3 class="pair-title" id="pair-title"></h3>
+      <div class="stage" id="stage"></div>
+      <div class="caption" id="caption"></div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <p>Synthetic data: user 306 from the Personal Health Insights Agent release (Merrill et al., 2026, Nature Communications, CC BY-NC 4.0). No real person's data is used. General wellness prototype, not medical advice.</p>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr" id="announce" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   DATA: read once from synthetic_user306_4weeks_clean.csv and
+   synthetic_user306_exercise.csv (2–29 Oct 2023). 28 calendar days;
+   no record on 14, 17, 23 and 29 Oct (null below).
+   ===================================================================== */
+const D = {
+  // Resting heart rate (bpm), one value per calendar day 2–29 Oct
+  rhrDaily: [62.0,62.7,61.0,62.4,59.4,57.1,55.5, 61.7,58.8,57.1,64.6,64.5,null,64.3, 65.2,null,66.3,63.7,65.5,62.8,63.9, null,62.0,63.3,58.9,61.0,60.0,null],
+  // Bedtime as hours after midnight of that day (bed_hour)
+  bedDaily: [22.35,22.08,21.98,22.47,22.25,20.28,21.92, 23.07,22.92,21.83,25.05,23.15,null,23.67, 22.05,null,23.43,22.85,23.47,24.55,25.55, null,23.65,23.47,23.25,24.17,23.17,null],
+  weeks: {
+    starts: ['2 Oct','9 Oct','16 Oct','23 Oct'],
+    bedtime: [21+54/60, 23+17/60, 23+39/60, 23+32/60],      // 21:54, 23:17, 23:39, 23:32
+    bedtimeTxt: ['21:54','23:17','23:39','23:32'],
+    sleepMin: [454.3, 446.6, 443.8, 429.2],                  // 7h 34m, 7h 27m, 7h 24m, 7h 9m
+    rhr: [60.0, 61.8, 64.5, 61.0],
+    steps: [13329, 8342, 8659, 10182],
+    cardio: [62, 35, 41, 55],
+    runs: [0, 0, 1, 0]
+  },
+  late:  { nights: 13, rhr: '63.0', steps: '9,179' },          // in bed at/after 23:00
+  early: { nights: 11, rhr: '60.4', steps: '11,536' },         // before 23:00
+  run: { day: 'Mon 16 Oct', min: 31, hr: 107 }                 // exercise CSV, only run in Oct
+};
+
+/* ---------- icons ---------- */
+const ic = {
+  info:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+  chev:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  back:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  close:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  spark:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>',
+  target:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8F23C" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
+  trend:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>',
+  run:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8F23C" stroke-width="2" aria-hidden="true"><circle cx="14" cy="4.5" r="2"/><path d="M9 21l2.5-6 3 2.5V21M6 12l3-3.5 4 1.5 2 3 3 1"/></svg>',
+  badge:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFA869" stroke-width="2" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/></svg>',
+  check:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C8F23C" stroke-width="2.4" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><path d="M5 12l5 5 9-10"/></svg>',
+  cross:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFA869" stroke-width="2.4" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  lock:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9CA3AB" stroke-width="2" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  infoGrey:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9CA3AB" stroke-width="2" aria-hidden="true" style="flex-shrink:0;margin-top:2px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>'
+};
+
+/* ---------- chart helpers ---------- */
+const f1 = (n) => n.toFixed(1);
+function smooth(p) {
+  let d = 'M' + f1(p[0][0]) + ',' + f1(p[0][1]);
+  for (let k = 0; k < p.length - 1; k++) {
+    const a = p[k - 1] || p[k], b = p[k], c = p[k + 1], e = p[k + 2] || c;
+    d += ' C' + f1(b[0] + (c[0] - a[0]) / 6) + ',' + f1(b[1] + (c[1] - a[1]) / 6) + ' ' +
+         f1(c[0] - (e[0] - b[0]) / 6) + ',' + f1(c[1] - (e[1] - b[1]) / 6) + ' ' + f1(c[0]) + ',' + f1(c[1]);
+  }
+  return d;
+}
+// Builds smooth line + area paths; a null value breaks the line (missing day).
+function series(vals, X, Y, base) {
+  const runs = []; let cur = [];
+  vals.forEach((v, i) => { if (v === null) { if (cur.length) runs.push(cur); cur = []; } else cur.push([X(i), Y(v)]); });
+  if (cur.length) runs.push(cur);
+  let line = '', area = '';
+  runs.forEach((r) => {
+    if (r.length < 2) return;
+    const d = smooth(r);
+    line += ' ' + d;
+    area += ' ' + d + ' L' + f1(r[r.length - 1][0]) + ',' + base + ' L' + f1(r[0][0]) + ',' + base + ' Z';
+  });
+  return { line, area };
+}
+const grad = (id, op) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8F23C" stop-opacity="${op}"/><stop offset="1" stop-color="#C8F23C" stop-opacity="0"/></linearGradient></defs>`;
+const dot = (x, y, r, fill) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="${fill}" stroke="#0D0F12" stroke-width="1.5"/>`;
+
+// Small weekly trend line (summary tiles and goal screen). Fixed viewBox, never stretched.
+function sparkline(uid, vals, w, h, aria, opts) {
+  const o = Object.assign({ pad: 6, top: 10, bottom: h - 8, stroke: '#C8F23C', fill: true }, opts || {});
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  const X = (i) => o.pad + i / (vals.length - 1) * (w - 2 * o.pad);
+  const Y = (v) => o.bottom - (v - lo) / (hi - lo || 1) * (o.bottom - o.top);
+  const s = series(vals, X, Y, h);
+  const id = uid + '-sp';
+  const last = vals.length - 1;
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${aria}" ${opts && opts.fixed ? `width="${w}" height="${h}" style="width:${w}px;flex-shrink:0;overflow:visible"` : ''}>` +
+    (o.fill ? grad(id, 0.2) + `<path d="${s.area}" fill="url(#${id})"/>` : '') +
+    `<path d="${s.line}" fill="none" stroke="${o.stroke}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>` +
+    dot(X(last), Y(vals[last]), 4.5, '#EAFF00') + '</svg>';
+}
+
+/* =====================================================================
+   SCREENS
+   Each takes (uid, state) and returns HTML for one phone screen.
+   ===================================================================== */
+const S = {
+  p1t: { key: 'hrv' }, p1p: { key: 'hrv' },
+  p2t: { range: 'month' }, p2p: { range: 'month' },
+  p3p: { open1: true, open2: false, choice: null },
+  p4p: { feel: null },
+  p5t: { n1: true, n2: true, n3: true, n4: true, p1: true },
+  p5p: { mode: 1, train: false, outside: false, loc: false }
+};
+
+const INFO = {
+  typical: {
+    sleep: { title: 'Sleep', what: 'Sleep is tracked using your movement and heart rate. Your time asleep is split into light, deep and REM sleep stages.', use: 'Most adults need 7 to 9 hours of sleep a night.', note: 'Learn more in the Help Centre.' },
+    rhr: { title: 'Resting heart rate', what: 'Resting heart rate is the number of times your heart beats per minute while you are still and well rested.', use: 'A normal resting heart rate for adults ranges from 60 to 100 beats per minute.', note: 'Learn more in the Help Centre.' },
+    hrv: { title: 'Heart rate variability', what: 'Heart rate variability (HRV) is the variation in time between each heartbeat. It is measured while you sleep.', use: 'HRV is influenced by many factors, including sleep, stress and exercise.', note: 'Learn more in the Help Centre.' },
+    steps: { title: 'Steps', what: 'Steps are counted using the motion sensor in your device.', use: 'Many people aim for 10,000 steps a day.', note: 'Learn more in the Help Centre.' },
+    azm: { title: 'Active Zone Minutes', what: 'Active Zone Minutes are earned when your heart rate is in the fat-burn, cardio or peak zone.', use: 'Aim for 150 Active Zone Minutes a week.', note: 'Learn more in the Help Centre.' },
+    cardio: { title: 'Cardio zone minutes', what: 'Cardio zone minutes are the minutes you spend in your cardio heart rate zone.', use: 'Cardio exercise helps strengthen your heart and lungs.', note: 'Learn more in the Help Centre.' },
+    stress: { title: 'Stress management', what: 'Your stress management score shows how your body is responding to stress, based on your heart rate, sleep and activity.', use: 'Scores range from 1 to 100. Higher scores mean fewer signs of physical stress.', note: 'Learn more in the Help Centre.' },
+    water: { title: 'Hydration', what: 'Log the water you drink to keep track of your hydration.', use: 'Staying hydrated supports your overall health.', note: 'Learn more in the Help Centre.' }
+  },
+  proposed: {
+    sleep: { title: 'Sleep', what: 'Time asleep between falling asleep and waking, split into light, deep and REM stages. Stages are estimated from movement and heart rate.', normal: '7h 25m a night on average (5h 44m to 9h 32m)', use: 'Bedtime and total time are the most reliable parts. Look at your weekly pattern rather than one night.', note: 'Sleep stages are estimates, not a sleep lab measurement.' },
+    rhr: { title: 'Resting heart rate', what: 'Your heart rate when fully at rest, measured mainly while you sleep. For most adults it sits between 60 and 100 bpm; fitter people are often lower.', normal: '62 bpm on average (55 to 66 bpm)', use: 'Watch the trend over a week. A rise of a few beats for several days can follow late nights, alcohol, illness or hard training.', note: 'Not a medical measurement. If it stays unusually high and you feel unwell, talk to a GP.' },
+    hrv: { title: 'Heart rate variability', what: 'The tiny variation in time between your heartbeats, measured while you sleep, in milliseconds. Higher usually means your body is more recovered.', normal: '24 ms on average (8 to 44 ms)', use: 'Compare it only with your own normal, never with other people. One low night is normal noise; several low nights in a row are worth noticing.', note: 'HRV is very personal and changes a lot from night to night.' },
+    steps: { title: 'Steps', what: 'Counted from the movement of your wrist. Arm movements such as gesturing or cooking can add steps.', normal: '10,259 a day on average (1,953 to 20,056)', use: 'Treat the total as an estimate and compare weeks, not single days.', note: 'Distance is estimated from steps because location is off.' },
+    azm: { title: 'Active Zone Minutes', what: 'Minutes when your heart rate is raised: 1 point a minute in the fat-burn zone, 2 a minute in the cardio and peak zones.', normal: '184 to 206 a week (weeks with full data)', use: 'The weekly goal of 150 matches the World Health Organization guideline for adults. Weekly totals matter more than any one day.', note: 'Zones are set from your age and resting heart rate.' },
+    cardio: { title: 'Cardio zone minutes', what: 'Minutes when your heart rate is in your cardio zone: hard effort, where talking in full sentences is difficult.', normal: '35 to 62 minutes a week', use: 'A good sign of whether you are getting harder exercise, such as running, each week.', note: 'Zones are set from your age and resting heart rate.' },
+    stress: { title: 'Stress management', what: 'A score from 1 to 100 that combines signs of physical stress from your heart rate, HRV, sleep and activity. Higher means fewer signs of stress.', normal: '79 on average (73 to 84)', use: 'It reflects how your body is coping, not how stressed you feel. Look for a run of low days rather than one.', note: 'It cannot measure your mood or mental stress.' },
+    water: { title: 'Hydration', what: 'Only what you log yourself. The tracker cannot measure how much you drink.', normal: 'Nothing logged', use: 'If you don’t log water, you can remove this tile from Today.', note: 'Tap Edit tiles to hide metrics you don’t use.' }
+  }
+};
+
+/* ---------- Today (home, pair 1 typical, pair 1 proposed) ---------- */
+function today(uid, variant, st) {
+  const live = variant !== 'home';
+  const ask = variant === 'home' ? 'About' : 'What is';
+  const iBtn = (k, label) => live
+    ? `<button class="info" data-act="info" data-arg="${k}" aria-label="${label}" aria-haspopup="dialog">${ic.info}</button>`
+    : `<span class="info" aria-hidden="true">${ic.info}</span>`;
+  const tile = (title, k, aLabel, inner) =>
+    `<div class="card t"><div class="row"><div class="lbl">${title}</div>${iBtn(k, aLabel)}</div>${inner}</div>`;
+  const trend = live ? `<button class="lnk" data-act="goto" data-arg="2">See trend${ic.chev}</button>` : '';
+  const body = `
+  <div class="head"><div class="s13m">Sunday 29 October</div><h1 class="ttl">Today</h1></div>
+  <div class="card">
+    <div class="row"><div class="lbl">Sleep</div>${iBtn('sleep', 'What is sleep?')}</div>
+    <div class="big" style="font-size:36px;line-height:1">6h 44m</div>
+    <div class="s13m">23:10 – 05:55</div>
+    <div class="stages" role="img" aria-label="Sleep stages: deep 62 minutes, REM 87 minutes, light 193 minutes, awake 62 minutes">
+      <div style="width:15%;background:#C8F23C"></div><div style="width:22%;background:#8FB22B"></div><div style="width:48%;background:#6B8530"></div><div style="width:15%;background:#FF8A3D"></div>
+    </div>
+    <div class="row" style="font-size:12px;color:var(--muted)" aria-hidden="true"><span>Deep 62m</span><span>REM 87m</span><span>Light 193m</span><span>Awake 62m</span></div>
+  </div>
+  <div class="g2">
+    ${tile('Resting heart rate', 'rhr', 'What is resting heart rate?', `<div class="big" style="font-size:26px">60 <span class="unit">bpm</span></div>${trend}`)}
+    ${tile('Heart rate variability', 'hrv', 'What is heart rate variability?', `<div class="big" style="font-size:26px">41 <span class="unit">ms</span></div>`)}
+    ${tile('Steps yesterday', 'steps', 'What are steps?', `<div class="big" style="font-size:26px">9,378</div><div class="bar"><i style="width:94%"></i></div><div class="s12m">of 10,000</div>`)}
+    ${tile('Active Zone Minutes', 'azm', 'What are Active Zone Minutes?', `<div class="big" style="font-size:26px">119 <span class="unit">/ 150</span></div><div class="bar"><i style="width:79%"></i></div><div class="s12m">this week</div>`)}
+    ${tile('Cardio zone minutes', 'cardio', 'What are cardio zone minutes?', `<div class="big" style="font-size:26px">9 <span class="unit">min</span></div><div class="s12m">yesterday</div>`)}
+    ${tile('Stress management', 'stress', 'What is the stress management score?', `<div class="big" style="font-size:26px">77 <span class="unit">/ 100</span></div>`)}
+    ${tile('Hydration', 'water', 'What is hydration?', `<div class="big" style="font-size:26px;color:var(--muted)">—</div><div class="s12m">Not logged</div>`)}
+    <div class="dash"><button class="lnk" data-act="dead">Edit tiles</button></div>
+  </div>`;
+  if (!live) return `<div class="scr">${body}</div>`;
+  const open = st.key;
+  const set = variant === 'proposed' ? INFO.proposed : INFO.typical;
+  let sheet = '';
+  if (open) {
+    const t = set[open];
+    sheet = `<div class="scrim"><div class="sheet" role="dialog" aria-labelledby="${uid}-dt">
+      <div class="row" style="align-items:center;gap:12px"><h2 id="${uid}-dt" class="ttl">${t.title}</h2><button class="close" data-act="close" aria-label="Close">${ic.close}</button></div>
+      <div style="display:flex;flex-direction:column;gap:4px"><div class="eyebrow">What it measures</div><p>${t.what}</p></div>
+      ${t.normal ? `<div class="soft"><div class="eyebrow">Your normal, last 4 weeks</div><p style="font-weight:600;line-height:1.5">${t.normal}</p></div>` : ''}
+      <div style="display:flex;flex-direction:column;gap:4px"><div class="eyebrow">${variant === 'proposed' ? 'How to use it' : 'Good to know'}</div><p>${t.use}</p></div>
+      <p class="s12m" style="font-size:12px">${t.note}</p>
+    </div></div>`;
+  }
+  return `<div class="scr"><div class="body"${open ? ' inert' : ''}>${body}</div>${sheet}</div>`;
+}
+
+/* ---------- Pair 2: resting heart rate detail ---------- */
+function rhrDetail(uid, st, proposed) {
+  const week = st.range === 'week';
+  const from = week ? 21 : 0;
+  const vals = D.rhrDaily.slice(from), beds = D.bedDaily.slice(from), n = vals.length;
+  const W = 300, H = 192, x0 = 34, x1 = 278, xEnd = 296, yT = 14, yB = 160, lo = 54, hi = 68;
+  const padL = week ? 30 : 8, xR = week ? 266 : x1;
+  const X = (i) => x0 + padL + i / (n - 1) * (xR - x0 - padL);
+  const Y = (v) => yB - (v - lo) / (hi - lo) * (yB - yT);
+  const s = series(vals, X, Y, yB);
+  const gid = uid + '-g';
+  let svg = grad(gid, 0.22);
+  if (proposed) svg += `<rect x="${x0}" y="${f1(Y(64))}" width="${xEnd - x0}" height="${f1(Y(60) - Y(64))}" rx="6" fill="#C8F23C" fill-opacity="0.10"/>`;
+  [[65, '#252A30'], [60, '#252A30'], [55, '#2A2F36']].forEach(([v, c]) => {
+    svg += `<line x1="${x0}" x2="${xEnd}" y1="${f1(Y(v))}" y2="${f1(Y(v))}" stroke="${c}" stroke-width="1"/>` +
+           `<text x="26" y="${f1(Y(v) + 4)}" font-size="11" text-anchor="end" fill="#9CA3AB">${v}</text>`;
+  });
+  svg += `<path d="${s.area}" fill="url(#${gid})"/><path d="${s.line}" fill="none" stroke="#C8F23C" stroke-opacity="0.55" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>`;
+  vals.forEach((v, i) => {
+    if (v === null) return;
+    const late = proposed && beds[i] >= 23;
+    svg += dot(X(i), Y(v), week ? 5.5 : 4, late ? '#FF8A3D' : '#EAFF00');
+  });
+  if (week) {
+    vals.forEach((v, i) => {
+      if (v === null) svg += `<text x="${f1(X(i))}" y="${f1(Y(56))}" font-size="11" text-anchor="middle" fill="#9CA3AB">no data</text>`;
+      else svg += `<text x="${f1(X(i))}" y="${f1(Y(v) - 11)}" font-size="11" font-weight="700" text-anchor="middle" fill="#F3F5F7">${v.toFixed(1)}</text>`;
+    });
+  } else {
+    svg += `<text x="${f1(X(16))}" y="${f1(Y(66.3) - 10)}" font-size="11" font-weight="700" text-anchor="middle" fill="#F3F5F7">High 66.3</text>`;
+    svg += `<text x="${f1(X(6))}" y="${f1(Y(55.5) + 18)}" font-size="11" font-weight="700" text-anchor="middle" fill="#F3F5F7">Low 55.5</text>`;
+  }
+  const xl = week ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d, i) => [i, d])
+                  : [[0,'2 Oct'],[7,'9 Oct'],[14,'16 Oct'],[21,'23 Oct'],[27,'29 Oct']];
+  xl.forEach(([i, t]) => { svg += `<text x="${f1(X(i))}" y="184" font-size="11" text-anchor="middle" fill="#9CA3AB">${t}</text>`; });
+
+  const aria = week
+    ? 'Line chart of resting heart rate, Monday 23 to Sunday 29 October: no data Monday, then 62.0, 63.3, 58.9, 61.0 and 60.0 bpm, no data Sunday.' + (proposed ? ' Tuesday, Wednesday, Thursday, Friday and Saturday were nights in bed at 23:00 or later, shown as orange dots. A shaded band marks the usual range of 60 to 64 bpm.' : '')
+    : 'Line chart of resting heart rate each night from 2 to 29 October, between 55.5 bpm on 8 October and 66.3 bpm on 18 October, highest in the week from 16 October. Gaps on 14, 17, 23 and 29 October where there is no data.' + (proposed ? ' Orange dots mark the 13 nights in bed at 23:00 or later; most sit above 60 bpm. A shaded band marks the usual range of 60 to 64 bpm.' : '');
+  const stats = week
+    ? { avg: '61.0', low: '58.9', lowDay: 'Thu 26 Oct', high: '63.3', highDay: 'Wed 25 Oct' }
+    : { avg: '61.8', low: '55.5', lowDay: 'Sun 8 Oct', high: '66.3', highDay: 'Wed 18 Oct' };
+  const sb = (l, v, sub) => `<div class="card sm"><div class="s12m" style="font-size:12px">${l}</div><div class="big" style="font-size:22px">${v}</div><div class="s11m">${sub}</div></div>`;
+
+  return `<div class="scr" style="padding-top:16px">
+  <button class="lnk s15" data-act="goto" data-arg="1">${ic.back}Today</button>
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <h1 class="ttl s28">Resting heart rate</h1>
+    <div style="display:flex;align-items:baseline;gap:8px"><span class="big" style="font-size:44px;line-height:1">60</span><span style="font-size:16px;color:var(--muted)">bpm last night</span></div>
+    ${proposed ? '<div style="font-size:14px;color:var(--lime-hi)">Within your usual range (60–64 bpm)</div>' : ''}
+  </div>
+  <div class="seg2" role="group" aria-label="Time range">
+    <button data-act="range" data-arg="week" aria-pressed="${week}">7 days</button>
+    <button data-act="range" data-arg="month" aria-pressed="${!week}">4 weeks</button>
+  </div>
+  <div class="card" style="gap:12px">
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <div class="h14">${week ? 'Mon 23 – Sun 29 October' : '2 – 29 October'}</div>
+      <div style="font-size:13px;line-height:1.45;color:var(--muted)">${proposed ? 'Each dot is one night’s reading. Orange dots are nights you went to bed at 23:00 or later. The shaded band is your usual range.' : 'Each dot is one night’s reading.'}</div>
+    </div>
+    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">${svg}</svg>
+    ${proposed ? `<ul class="legend">
+      <li><span class="sw-dot" style="background:#EAFF00"></span>In bed before 23:00</li>
+      <li><span class="sw-dot" style="background:#FF8A3D"></span>In bed 23:00 or later</li>
+      <li><span class="sw-band" style="background:rgba(200,242,60,.22)"></span>Usual range (60–64 bpm)</li>
+      <li><span class="sw-gap"></span>Gap in the line = no data</li>
+    </ul>` : ''}
+  </div>
+  <div class="g3">${sb('Average', stats.avg, 'bpm')}${sb('Lowest', stats.low, stats.lowDay)}${sb('Highest', stats.high, stats.highDay)}</div>
+  ${proposed ? `<div class="card" style="gap:12px">
+    <h2 class="h16">What moves with it</h2>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <div class="h14">Later bedtimes</div>
+      <div class="p13">On the ${D.late.nights} nights you went to bed at 23:00 or later it averaged <b>${D.late.rhr} bpm</b>, against <b>${D.early.rhr} bpm</b> on the ${D.early.nights} earlier nights. Your highest week (from 16 Oct) was also your latest for bedtimes.</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--div);padding-top:12px">
+      <div class="h14">Not linked: HRV</div>
+      <div class="p13">Your HRV and resting heart rate didn't move together this month.</div>
+    </div>
+    <p class="s12m">A pattern across 24 nights, not proof of cause.</p>
+  </div>` : ''}
+  <div class="s12m">${proposed ? 'Measured while you sleep. No data on 14, 17, 23 and 29 Oct. For most adults a resting heart rate between 60 and 100 bpm is typical. Not a medical measurement.' : 'A normal resting heart rate for adults ranges from 60 to 100 beats per minute.'}</div>
+  </div>`;
+}
+
+/* ---------- Pair 3 typical: weekly summary ---------- */
+function summary(uid) {
+  const w = D.weeks;
+  const tile = (i, title, val, chip, vals, aria, ago) => `<div class="card sm" style="gap:6px">
+    <div class="s12m" style="font-weight:600">${title}</div>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap"><span class="big" style="font-size:20px">${val}</span><span class="chip">${chip}</span></div>
+    ${sparkline(uid + '-' + i, vals, 147, 48, aria)}
+    <div class="s11m">4 weeks ago: ${ago}</div></div>`;
+  return `<div class="scr">
+  <div class="head"><div class="s13m">23 – 29 October</div><h1 class="ttl">Your weekly summary</h1></div>
+  <div class="card l" style="gap:12px">
+    <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--lime)">${ic.spark}AI-generated summary</div>
+    <p class="p15">You slept an average of <b>7h 9m</b> a night, 15 minutes less than the week before. Your bedtime averaged <b>23:32</b>, about 1h 38m later than at the start of the month.</p>
+    <p class="p15">Your resting heart rate came down to <b>61 bpm</b> from 65 bpm last week, and your heart rate variability averaged <b>35 ms</b>, higher than the previous three weeks.</p>
+    <p class="p15">You averaged <b>10,182 steps</b> a day and earned <b>119 Active Zone Minutes</b> this week.</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <h2 class="h15">Last four weeks</h2>
+    <div class="g2">
+      ${tile(1, 'Average bedtime', '23:32', '1h 38m later', w.bedtime, 'Weekly average bedtime: 21:54, 23:17, 23:39, 23:32', '21:54')}
+      ${tile(2, 'Sleep per night', '7h 9m', '25 min less', w.sleepMin, 'Weekly average sleep: 7h 34m, 7h 27m, 7h 24m, 7h 9m', '7h 34m')}
+      ${tile(3, 'Resting heart rate', '61 bpm', '1 bpm higher', w.rhr, 'Weekly resting heart rate: 60, 62, 65, 61 bpm', '60 bpm')}
+      ${tile(4, 'Steps per day', '10,182', '3,147 fewer', w.steps, 'Weekly average steps: 13,329, 8,342, 8,659, 10,182', '13,329')}
+    </div>
+    <div class="s12m">Each line shows the weekly average over the last four weeks, ending with this week.</div>
+  </div>
+  <div class="grey"><div class="eyebrow">Suggestion</div><p style="font-size:15px;line-height:1.55">Keep a consistent sleep schedule and stay active to support your overall health.</p></div>
+  <button class="lnk s14" data-act="dead">Ask a question about your data</button>
+  </div>`;
+}
+
+/* ---------- Pair 3 proposed: action card ---------- */
+function bedtimeChart(uid) {
+  const w = D.weeks, W = 318, H = 186, x0 = 44, xEnd = 314;
+  const X = (i) => 68 + i * (290 - 68) / 3;
+  const Y = (h) => 150 - (h - 21) * 38.3;
+  const s = series(w.bedtime, X, Y, 158);
+  const gid = uid + '-bg';
+  let g = grad(gid, 0.22);
+  g += `<rect x="${x0}" y="10" width="${xEnd - x0}" height="${f1(Y(23) - 10)}" rx="8" fill="#FF8A3D" fill-opacity="0.09"/>`;
+  g += `<line x1="${x0}" x2="${xEnd}" y1="${f1(Y(24))}" y2="${f1(Y(24))}" stroke="#252A30" stroke-width="1"/>`;
+  g += `<line x1="${x0}" x2="${xEnd}" y1="${f1(Y(22))}" y2="${f1(Y(22))}" stroke="#2A2F36" stroke-width="1"/>`;
+  g += `<line x1="${x0}" x2="${xEnd}" y1="${f1(Y(23))}" y2="${f1(Y(23))}" stroke="#FFA869" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  [[24, '00:00'], [23, '23:00'], [22, '22:00']].forEach(([h, t]) => {
+    g += `<text x="36" y="${f1(Y(h) + 4)}" font-size="11" text-anchor="end" fill="#9CA3AB"${h === 23 ? ' font-weight="600"' : ''}>${t}</text>`;
+  });
+  g += `<path d="${s.area}" fill="url(#${gid})"/><path d="${s.line}" fill="none" stroke="#C8F23C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  w.bedtime.forEach((h, i) => {
+    g += dot(X(i), Y(h), i === 3 ? 6.5 : 5.5, '#EAFF00');
+    g += `<text x="${f1(X(i))}" y="${f1(Y(h) - 13)}" font-size="12.5" font-weight="700" text-anchor="middle" fill="#F3F5F7">${w.bedtimeTxt[i]}</text>`;
+    g += `<text x="${f1(X(i))}" y="178" font-size="11" text-anchor="middle" fill="#9CA3AB">${w.starts[i]}</text>`;
+  });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Line chart of average bedtime by week starting 2, 9, 16 and 23 October: 21:54, 23:17, 23:39 and 23:32. The last three weeks are all later than 23:00.">${g}</svg>
+  <ul class="legend">
+    <li><span class="sw-dot" style="background:#EAFF00"></span>Weekly average bedtime</li>
+    <li><span class="sw-band" style="background:rgba(255,138,61,.28)"></span><span class="sw-line" style="margin-left:-4px"></span>Later than 23:00</li>
+  </ul>`;
+}
+function actionCard(uid, st) {
+  const label = (o) => o ? 'Hide the evidence' : 'Why we suggest this';
+  let decision;
+  if (st.choice === 'yes') decision = `<div class="soft" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px;border-radius:12px;padding:14px 16px"><span style="font-size:14px;font-weight:600;color:var(--lime-hi)">Added to your week. We'll check in on Sunday.</span><button class="ev" data-act="choice" data-arg="none">Undo</button></div>`;
+  else if (st.choice === 'no') decision = `<div class="grey" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px;border-radius:12px;padding:14px 16px"><span style="font-size:14px;color:var(--sec)">No problem. What got in the way?</span><button class="ev" data-act="choice" data-arg="none">Undo</button></div>`;
+  else decision = `<div style="display:flex;gap:10px"><button class="btn pri" data-act="choice" data-arg="yes">I'll try this</button><button class="btn sec" data-act="choice" data-arg="no">Not this week</button></div>`;
+
+  return `<div class="scr">
+  <div class="head"><div class="s13m">Week of 30 October</div><h1 class="ttl">This week's focus</h1></div>
+  <div class="soft" style="flex-direction:row;align-items:center;gap:12px;padding:14px 16px">${ic.target}
+    <div style="display:flex;flex-direction:column;gap:2px"><div style="font-size:12px;color:var(--lime-hi)">Your goal</div><div style="font-size:15px;font-weight:600">Get back to running: 3 short runs a week</div></div></div>
+  <div class="card l">
+    <div class="eyebrow lime">Action 1</div>
+    <h2 style="font-size:19px;line-height:1.3;font-weight:600">Be in bed by 23:00 on three nights</h2>
+    <p class="p14">Your bedtime has moved 1h 38m later since the start of the month. Later nights go with a higher resting heart rate and fewer steps the same day, which makes a run less likely.</p>
+    <button class="ev" data-act="toggle" data-arg="open1" aria-expanded="${st.open1}" aria-controls="${uid}-e1">${ic.trend}${label(st.open1)}</button>
+    <div id="${uid}-e1" ${st.open1 ? '' : 'hidden'} style="flex-direction:column;gap:10px;border-top:1px solid var(--div);padding-top:12px;display:${st.open1 ? 'flex' : 'none'}">
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div class="h14">Your average bedtime, week by week</div>
+        <div style="font-size:13px;line-height:1.45;color:var(--muted)">It has moved 1h 38m later in four weeks. 13 of your last 24 nights were after 23:00.</div>
+      </div>
+      ${bedtimeChart(uid)}
+      <table class="cmp" style="display:table;width:100%;border-collapse:collapse">
+        <thead><tr><td></td><th scope="col" style="color:var(--lime)">Before 23:00</th><th scope="col" style="color:var(--orange-text)">23:00 or later</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Resting HR</th><td>${D.early.rhr} bpm</td><td>${D.late.rhr} bpm</td></tr>
+          <tr><th scope="row">Steps that day</th><td>${D.early.steps}</td><td>${D.late.steps}</td></tr>
+        </tbody>
+      </table>
+      <p class="s12m">A pattern across 24 nights, not proof that late nights cause it.</p>
+    </div>
+  </div>
+  <div class="card l">
+    <div class="eyebrow lime">Action 2</div>
+    <h2 style="font-size:19px;line-height:1.3;font-weight:600">One 20-minute easy run</h2>
+    <p class="p14">Start with one run, not three. Twenty minutes at a pace where you can still talk. Next week's plan builds on how this one goes.</p>
+    <button class="ev" data-act="toggle" data-arg="open2" aria-expanded="${st.open2}" aria-controls="${uid}-e2">${ic.trend}${label(st.open2)}</button>
+    <div id="${uid}-e2" ${st.open2 ? '' : 'hidden'} style="flex-direction:column;gap:8px;border-top:1px solid var(--div);padding-top:12px;font-size:13px;line-height:1.5;display:${st.open2 ? 'flex' : 'none'}">
+      <div><b>1 run</b> in the last four weeks: ${D.run.day}, ${D.run.min} min, average heart rate ${D.run.hr} bpm.</div>
+      <div>Cardio zone minutes per week: ${D.weeks.cardio.join(', ')}.</div>
+      <div style="color:var(--muted)">Twenty minutes fits even your busiest week so far.</div>
+    </div>
+  </div>
+  <div class="card" style="flex-direction:row;gap:12px">${ic.infoGrey}
+    <div style="display:flex;flex-direction:column;gap:4px"><div class="h14">About your HRV</div>
+    <p class="p13">It ranged from 8 to 44 ms this month and didn't follow your bedtime. One low night is normal noise, so there's nothing to act on from a single reading.</p></div></div>
+  <div aria-live="polite">${decision}</div>
+  <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:6px" class="s12m">
+    <div>Based on 24 of 28 days. No data on 14, 17, 23 and 29 Oct. Steps can include wrist movement; distance is off because location is off.</div>
+    <div>General wellness guidance, not medical advice. If something feels wrong, talk to a GP.</div>
+  </div>
+  </div>`;
+}
+
+/* ---------- Pair 4 ---------- */
+function goalTypical() {
+  return `<div class="scr">
+  <div class="head"><div class="s13m">Goal · started 30 October</div><h1 class="ttl">Run 3 times a week</h1></div>
+  <div class="card" style="padding:24px 18px;align-items:center;gap:12px">
+    <div style="position:relative;width:160px;height:160px">
+      <svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="0 of 3 runs this week"><circle cx="80" cy="80" r="66" fill="none" stroke="#2C3138" stroke-width="14"/></svg>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center" aria-hidden="true">
+        <div class="big" style="font-size:40px;line-height:1">0/3</div><div class="s13m">runs this week</div></div>
+    </div>
+    <div class="h15">Keep going! Every run counts.</div>
+  </div>
+  <div class="g2">
+    <div class="card t" style="border-radius:14px;gap:4px"><div class="s12m" style="font-size:12px">Current streak</div><div class="big" style="font-size:24px">0 weeks</div></div>
+    <div class="card t" style="border-radius:14px;gap:4px"><div class="s12m" style="font-size:12px">Runs in October</div><div class="big" style="font-size:24px">1</div></div>
+  </div>
+  <div class="card">
+    <h2 class="h16">Recent runs</h2>
+    <div class="row" style="align-items:center;padding:8px 0">
+      <div style="display:flex;align-items:center;gap:12px"><div class="ico" style="background:var(--lime-soft)">${ic.run}</div>
+        <div style="display:flex;flex-direction:column;gap:2px"><div class="h14">Run</div><div class="s12m" style="font-size:12px">${D.run.day}</div></div></div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><div class="h14">${D.run.min} min</div><div class="s12m" style="font-size:12px">${D.run.hr} bpm avg</div></div>
+    </div>
+  </div>
+  <div class="card" style="flex-direction:row;align-items:center;gap:12px">
+    <div class="ico" style="background:#3A2414">${ic.badge}</div>
+    <div style="display:flex;flex-direction:column;gap:2px"><div class="h14">Next badge: 3-week streak</div><div class="s12m" style="font-size:12px">Hit your goal 3 weeks in a row</div></div>
+  </div>
+  <button class="btn pri" style="flex:none;min-height:52px;font-size:16px" data-act="dead">Log a run</button>
+  </div>`;
+}
+function goalPlan(uid, st) {
+  const step = (n, title, sub, on) => `<li style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;${on ? 'background:var(--lime-soft)' : 'border:1px solid var(--div)'}">
+    <div class="stepn" style="${on ? 'background:var(--lime);color:var(--page)' : 'background:var(--track);color:var(--sec)'}" aria-hidden="true">${n}</div>
+    <div style="display:flex;flex-direction:column;gap:2px"><div class="h14"><span class="sr">Week ${n}: </span>${title}</div><div style="font-size:12px;color:${on ? 'var(--lime-hi)' : 'var(--muted)'}">${sub}</div></div></li>`;
+  const mini = (k, vals, aria) => sparkline(uid + '-m' + k, vals, 96, 36, aria, { pad: 5, top: 6, bottom: 30, stroke: '#6B8530', fill: false, fixed: true });
+  const feel = (t) => `<button class="feel" data-act="feel" data-arg="${t}" aria-pressed="${st.feel === t}">${t}</button>`;
+  return `<div class="scr">
+  <div class="head"><div class="s13m">Goal · started 30 October</div><h1 class="ttl">Back to running</h1><div style="font-size:14px;color:var(--sec)">Target: 3 short runs a week by week 3</div></div>
+  <div style="background:var(--lime);color:var(--page);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px">
+    <div class="eyebrow" style="color:#2F3A10">Next session</div>
+    <div class="big" style="font-size:26px;line-height:1.15">Easy run · 20 min</div>
+    <p style="font-size:14px;line-height:1.55;color:#1F270A">Any day this week, at a pace where you can still talk. Log it and the next session adjusts to how it went.</p>
+    <p style="font-size:13px;line-height:1.5;color:#2F3A10">Based on your last run (16 Oct): ${D.run.min} min, average heart rate ${D.run.hr} bpm. Twenty minutes is well within that.</p>
+  </div>
+  <div class="card l" style="gap:12px">
+    <h2 class="h16">The three-week plan</h2>
+    <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+      ${step(1, 'This week: 1 run × 20 min', '0 of 1 done', true)}
+      ${step(2, '2 runs × 20 min', 'Unlocks after week 1', false)}
+      ${step(3, '3 runs × 20–25 min', 'Your goal', false)}
+    </ol>
+  </div>
+  <div class="card l" style="gap:12px">
+    <h2 class="h16">Is it working?</h2>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="row" style="align-items:center;gap:12px">
+        <div style="display:flex;flex-direction:column;gap:2px"><div class="h14">Runs per week</div><div class="s12m" style="font-size:12px">Goal: 3 a week by week 3</div></div>
+        <div style="display:flex;gap:6px" role="img" aria-label="Runs per week over the last four weeks: 0, 0, 1, 0">${D.weeks.runs.map((r) => `<div class="pill${r ? ' on' : ''}">${r}</div>`).join('')}</div>
+      </div>
+      <div class="row" style="align-items:center;gap:12px">
+        <div style="display:flex;flex-direction:column;gap:2px"><div class="h14">Cardio zone minutes</div><div class="s12m" style="font-size:12px">Per week: ${D.weeks.cardio.join(', ')}</div></div>
+        ${mini(1, D.weeks.cardio, 'Cardio zone minutes per week: 62, 35, 41, 55')}
+      </div>
+      <div class="row" style="align-items:center;gap:12px">
+        <div style="display:flex;flex-direction:column;gap:2px"><div class="h14">Resting heart rate</div><div class="s12m" style="font-size:12px">Weekly: 60, 62, 65, 61 bpm</div></div>
+        ${mini(2, D.weeks.rhr, 'Weekly resting heart rate: 60, 62, 65, 61 bpm')}
+      </div>
+      <div class="s12m">Last four weeks, oldest first. The bright dot is this week.</div>
+    </div>
+    <p style="font-size:13px;line-height:1.5;color:var(--sec);background:var(--chip);border-radius:10px;padding:10px 12px">Too early to tell. After three weeks of runs we'll compare these with today and say plainly whether they've moved.</p>
+  </div>
+  <div class="card l">
+    <h2 class="h16" id="${uid}-fh">After your run: how did it feel?</h2>
+    <div style="display:flex;gap:8px" role="group" aria-labelledby="${uid}-fh">${feel('Easy')}${feel('About right')}${feel('Hard')}</div>
+    <div class="s12m">Your answer sets the length of the next session.</div>
+  </div>
+  <div class="s12m">General wellness guidance, not medical advice.</div>
+  </div>`;
+}
+
+/* ---------- Pair 5 ---------- */
+const notif = (cat, when, title, body) => `<div class="notif"><div class="meta"><span>${cat}</span><span>${when}</span></div><div class="h15">${title}</div><div class="p13">${body}</div></div>`;
+function nudgeTypical(uid, st) {
+  const sw = (k, label) => `<label class="sw">${label}<input type="checkbox" data-set="${k}"${st[k] ? ' checked' : ''}></label>`;
+  return `<div class="scr">
+  <div class="head"><div class="s13m">Settings</div><h1 class="ttl">Notifications and privacy</h1></div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <h2 class="h15">What a notification looks like</h2>
+    ${notif('Daily goal', 'Sat 21:30', 'You\'re 622 steps from 10,000!', 'A short walk will get you there.')}
+    ${notif('Sleep', 'Sun 07:00', 'Good morning! Your sleep stats are ready', 'Tap to see how you slept last night.')}
+    ${notif('Celebration', 'Sun 12:00', 'Great job! 10 days over 10,000 steps', 'That\'s your October so far. Keep it up!')}
+  </div>
+  <fieldset class="card" style="gap:4px">
+    <legend class="sr">Notifications</legend><h2 class="h15" aria-hidden="true" style="margin-bottom:6px">Notifications</h2>
+    ${sw('n1', 'Daily goal reminders')}${sw('n2', 'Morning sleep summary')}${sw('n3', 'Celebrations and badges')}${sw('n4', 'Weekly report')}
+  </fieldset>
+  <div class="card">
+    <h2 class="h15">Your privacy</h2>
+    <p class="p13" style="line-height:1.55">Your privacy matters to us. We use your data to personalise your experience and improve our products and services.</p>
+    <button class="lnk s14" data-act="dead">Read our Privacy Policy</button>
+    ${sw('p1', 'Personalised insights')}
+  </div>
+  </div>`;
+}
+function nudgeProposed(uid, st) {
+  const opt = (v, label) => `<label class="opt"><input type="radio" name="${uid}-when" value="${v}" data-set="mode"${st.mode === v ? ' checked' : ''}>${label}</label>`;
+  const sw = (k, title, sub) => `<label class="sw top"><span class="d"><span style="font-weight:600">${title}</span><span class="s12m" style="font-size:12px">${sub}</span></span><input type="checkbox" data-set="${k}"${st[k] ? ' checked' : ''}></label>`;
+  return `<div class="scr">
+  <div class="head"><div class="s13m">Settings</div><h1 class="ttl">Nudges and your data</h1></div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <h2 class="h15">What a notification looks like</h2>
+    ${notif('Something changed', 'Sun 08:30', 'Your bedtime has moved 1h 38m later', 'Over four weeks. See what it\'s linked to and one thing to try.')}
+    ${notif('Quiet week', 'Sun 08:30', 'Nothing unusual this week', 'Your numbers are in their usual range. No need to open the app.')}
+  </div>
+  <fieldset class="card" style="gap:4px">
+    <legend class="h15">When should we tell you?</legend>
+    ${opt(1, 'Only when something changes')}${opt(2, 'A summary every Sunday')}${opt(3, 'Never, I\'ll check myself')}
+  </fieldset>
+  <div class="card" style="gap:12px">
+    <h2 class="h15">What this week's advice used</h2>
+    <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5">
+      <li style="display:flex;gap:10px">${ic.check}<span><b>Used:</b> bedtimes, resting heart rate, daily steps, logged runs</span></li>
+      <li style="display:flex;gap:10px">${ic.cross}<span><b>Not used:</b> HRV (no clear pattern), distance (location is off)</span></li>
+      <li style="display:flex;gap:10px">${ic.lock}<span>Worked out inside the app. Nothing left your account.</span></li>
+    </ul>
+  </div>
+  <fieldset class="card">
+    <legend class="sr">Your controls</legend><h2 class="h15" aria-hidden="true">Your controls</h2>
+    ${sw('train', 'Use my data to improve the AI', 'Off means your data is only used for your own advice.')}
+    ${sw('outside', 'Let me send a week to an outside AI assistant', 'Only when you ask. You\'ll see exactly what is shared first.')}
+    ${sw('loc', 'Location', 'Off. Distance is estimated from steps.')}
+  </fieldset>
+  <div class="s12m">Advice in this app is general wellness guidance, not medical advice.</div>
+  </div>`;
+}
+
+const SCREENS = {
+  home: (u) => today(u, 'home', {}),
+  p1t: (u, s) => today(u, 'typical', s), p1p: (u, s) => today(u, 'proposed', s),
+  p2t: (u, s) => rhrDetail(u, s, false), p2p: (u, s) => rhrDetail(u, s, true),
+  p3t: (u) => summary(u), p3p: (u, s) => actionCard(u, s),
+  p4t: () => goalTypical(), p4p: (u, s) => goalPlan(u, s),
+  p5t: (u, s) => nudgeTypical(u, s), p5p: (u, s) => nudgeProposed(u, s)
+};
+
+/* =====================================================================
+   PAGE: pairs, modes, URL hash, keyboard
+   ===================================================================== */
+const PAIRS = [
+  { short: 'Explaining a metric', idea: 'Personal context (your own normal range and how to use the number) helps more than a definition.', report: '§2–3' },
+  { short: 'Looking at a trend', idea: 'Connected insights you can check against the chart beat isolated numbers.', report: '§3' },
+  { short: 'Weekly review', idea: 'Specific, evidence-backed actions are acted on; general summaries and tips are not.', report: '§4' },
+  { short: 'Working towards a goal', idea: 'A plan sized to the time you actually have beats a target and streak.', report: '§2–3' },
+  { short: 'Notifications and data', idea: 'Alerts only when something changes, plus clear data controls, build trust.', report: '§3' }
+];
+const MODES = { today: 'Apps today', proposal: 'My proposal', side: 'Side by side' };
+const wide = () => window.matchMedia('(min-width: 900px)').matches;
+const view = { pair: 1, mode: 'side' };
+
+function readHash() {
+  const q = new URLSearchParams(location.hash.replace(/^#/, ''));
+  const p = parseInt(q.get('pair'), 10);
+  view.pair = p >= 1 && p <= 5 ? p : 1;
+  const m = q.get('mode');
+  view.mode = MODES[m] ? m : (wide() ? 'side' : 'today');
+}
+function writeHash() {
+  const h = '#pair=' + view.pair + '&mode=' + view.mode;
+  if (location.hash !== h) history.replaceState(null, '', h);
+}
+
+function paintScreen(key) {
+  const el = document.querySelector('[data-screen="' + key + '"]');
+  if (!el) return;
+  el.innerHTML = SCREENS[key](key, S[key] || {});
+}
+
+function render(announce) {
+  // tabs
+  document.getElementById('tabs').innerHTML = PAIRS.map((p, i) =>
+    `<button class="tab" data-pair="${i + 1}" aria-current="${view.pair === i + 1}"><span class="n">${i + 1}</span>${p.short}</button>`).join('');
+  document.querySelectorAll('.mode').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === view.mode)));
+  const P = PAIRS[view.pair - 1];
+  document.getElementById('pair-title').innerHTML = `<span>Pair ${view.pair} ·</span> ${P.short}`;
+  const cols = [];
+  if (view.mode !== 'proposal') cols.push({ key: 'p' + view.pair + 't', label: 'Apps today', cls: '' });
+  if (view.mode !== 'today') cols.push({ key: 'p' + view.pair + 'p', label: 'My proposal', cls: 'prop' });
+  const stage = document.getElementById('stage');
+  stage.className = 'stage ' + (cols.length === 2 ? 'two' : 'one');
+  stage.innerHTML = cols.map((c) =>
+    `<figure class="col" aria-label="${c.label}: ${P.short}"><figcaption class="col-label ${c.cls}"><i aria-hidden="true"></i>${c.label}</figcaption><div class="phone" data-screen="${c.key}"></div></figure>`).join('');
+  cols.forEach((c) => paintScreen(c.key));
+  document.getElementById('caption').innerHTML = `<dl>
+    <div><dt>Idea tested</dt><dd>${P.idea}</dd></div>
+    <div><dt>In the report</dt><dd>${P.report}</dd></div>
+    <div><dt>What my participant said</dt><dd class="ph">[Added after follow-up session]</dd></div></dl>`;
+  writeHash();
+  if (announce) document.getElementById('announce').textContent = `Pair ${view.pair}, ${P.short}. ${MODES[view.mode]}.`;
+}
+
+function setPair(p, focusTab) {
+  view.pair = ((p - 1 + 5) % 5) + 1;
+  render(true);
+  if (focusTab) { const t = document.querySelector('.tab[data-pair="' + view.pair + '"]'); if (t) t.focus(); }
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function focusIn(key, sel) {
+  const root = document.querySelector('[data-screen="' + key + '"]');
+  const el = root && root.querySelector(sel);
+  if (el) el.focus({ preventScroll: false });
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', (e) => {
+  const tab = e.target.closest('.tab');
+  if (tab) { setPair(+tab.dataset.pair); return; }
+  const mb = e.target.closest('.mode');
+  if (mb) { view.mode = mb.dataset.mode; render(true); document.querySelector('.mode[data-mode="' + view.mode + '"]').focus(); return; }
+  const a = e.target.closest('[data-act]');
+  if (!a) return;
+  const scr = a.closest('[data-screen]');
+  const key = scr ? scr.dataset.screen : 'home';
+  const st = S[key];
+  const arg = a.dataset.arg;
+  switch (a.dataset.act) {
+    case 'dead': toast('Not part of this prototype'); break;
+    case 'goto':
+      setPair(+arg);
+      document.getElementById('compare').scrollIntoView({ block: 'start' });
+      focusIn((view.mode === 'proposal' ? 'p' + arg + 'p' : 'p' + arg + 't'), 'button, input');
+      break;
+    case 'info':
+      st.key = arg; paintScreen(key); focusIn(key, '.close'); break;
+    case 'close': {
+      const prev = st.key; st.key = null; paintScreen(key);
+      focusIn(key, '[data-act="info"][data-arg="' + prev + '"]'); break;
+    }
+    case 'range':
+      st.range = arg; paintScreen(key); focusIn(key, '[data-act="range"][data-arg="' + arg + '"]'); break;
+    case 'toggle':
+      st[arg] = !st[arg]; paintScreen(key); focusIn(key, '[data-act="toggle"][data-arg="' + arg + '"]'); break;
+    case 'choice':
+      st.choice = arg === 'none' ? null : arg; paintScreen(key);
+      focusIn(key, st.choice ? '[data-act="choice"][data-arg="none"]' : '[data-act="choice"][data-arg="yes"]'); break;
+    case 'feel':
+      st.feel = st.feel === arg ? null : arg; paintScreen(key); focusIn(key, '[data-act="feel"][data-arg="' + arg + '"]'); break;
+  }
+});
+document.addEventListener('change', (e) => {
+  const inp = e.target.closest('input[data-set]');
+  if (!inp) return;
+  const key = inp.closest('[data-screen]').dataset.screen;
+  if (inp.type === 'radio') S[key][inp.dataset.set] = +inp.value;
+  else S[key][inp.dataset.set] = inp.checked;
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const scr = document.activeElement && document.activeElement.closest('[data-screen]');
+    if (scr && S[scr.dataset.screen] && S[scr.dataset.screen].key) {
+      const c = scr.querySelector('.close'); if (c) { c.click(); e.preventDefault(); }
+    }
+    return;
+  }
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const t = e.target;
+  if (t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+  e.preventDefault();
+  setPair(view.pair + (e.key === 'ArrowRight' ? 1 : -1), !!(t.classList && t.classList.contains('tab')));
+});
+window.addEventListener('hashchange', () => { readHash(); render(false); });
+
+/* ---------- start ---------- */
+document.querySelector('[data-frame="home"]').innerHTML = SCREENS.home('home');
+readHash();
+render(false);
+if (/pair=/.test(location.hash)) document.getElementById('compare').scrollIntoView({ block: 'start' });
+</script>
+</body>
+</html>
