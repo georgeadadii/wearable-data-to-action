@@ -826,7 +826,7 @@ function render(announce) {
     <div><dt>Idea tested</dt><dd>${P.idea}</dd></div>
     <div><dt>In the report</dt><dd>${P.report}</dd></div>
     <div><dt>What my participant said</dt><dd class="ph">[Added after follow-up session]</dd></div></dl>`;
-  writeHash();
+  if (announce) writeHash();
   if (announce) document.getElementById('announce').textContent = `Pair ${view.pair}, ${P.short}. ${MODES[view.mode]}.`;
 }
 
@@ -922,9 +922,10 @@ armIdleHint();
 
 /* ---------- start ---------- */
 paintScreen('home');
+const deepLink = /pair=/.test(location.hash);
 readHash();
 render(false);
-if (/pair=/.test(location.hash)) document.getElementById('compare').scrollIntoView({ block: 'start' });
+if (deepLink) document.getElementById('compare').scrollIntoView({ block: 'start' });
 </script>
 </body>
 </html>
