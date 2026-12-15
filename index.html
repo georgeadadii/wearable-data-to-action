@@ -925,7 +925,10 @@ paintScreen('home');
 const deepLink = /pair=/.test(location.hash);
 readHash();
 render(false);
+// Open at the top unless the link names a pair; don't let the browser restore an old scroll position
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 if (deepLink) document.getElementById('compare').scrollIntoView({ block: 'start' });
+else window.scrollTo(0, 0);
 </script>
 </body>
 </html>
