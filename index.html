@@ -73,7 +73,6 @@ kbd{font:600 12px Inter,sans-serif;border:1px solid var(--border);border-bottom-
 .caption div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px}
 .caption dt{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding-top:2px}
 .caption dd{margin:0;color:var(--text)}
-.caption .ph{color:var(--muted);font-style:italic;border:1px dashed var(--btn-border);border-radius:8px;padding:4px 10px;justify-self:start}
 .caption dl{margin:0;display:grid;gap:14px}
 
 footer.site-foot{margin-top:64px;border-top:1px solid var(--div);padding-top:24px;color:var(--muted);font-size:14px;max-width:80ch}
@@ -768,11 +767,26 @@ const SCREENS = {
    PAGE: pairs, modes, URL hash, keyboard
    ===================================================================== */
 const PAIRS = [
-  { short: 'Explaining a metric', idea: 'Personal context (your own normal range and how to use the number) helps more than a definition.', report: '§2–3' },
-  { short: 'Looking at a trend', idea: 'Connected insights you can check against the chart beat isolated numbers.', report: '§3' },
-  { short: 'Weekly review', idea: 'Specific, evidence-backed actions are acted on; general summaries and tips are not.', report: '§4' },
-  { short: 'Working towards a goal', idea: 'A plan sized to the time you actually have beats a target and streak.', report: '§2–3' },
-  { short: 'Notifications and data', idea: 'Alerts only when something changes, plus clear data controls, build trust.', report: '§3' }
+  { short: 'Explaining a metric', idea: 'Personal context (your own normal range and how to use the number) helps more than a definition.',
+    report: 'Section 2 (understanding did not lead to action) · Appendix E, Figure 5 · Appendix F, Q2–Q3',
+    first: 'Apps today', preferred: 'My proposal',
+    said: 'The definition alone suits a beginner, but the personal card made it click because his own data was the example, and he would rather compare himself with himself than with other people. He missed the “Good to know” comparison and noticed the help-centre link went nowhere.' },
+  { short: 'Looking at a trend', idea: 'Connected insights you can check against the chart beat isolated numbers.',
+    report: 'Section 3 (show the pattern behind each suggestion) · Appendix E, Figure 6 · Appendix F, Q4–Q5',
+    first: 'Apps today', preferred: 'My proposal',
+    said: 'The usual-range band was his favourite feature, and from the late-bedtime markers he worked out that he should go to bed earlier. The coloured dots took a few minutes to understand, he wanted to set his own bedtime threshold, and “Not linked: HRV” was unclear.' },
+  { short: 'Weekly review', idea: 'Specific, evidence-backed actions are acted on; general summaries and tips are not.',
+    report: 'Section 4 and Appendix D (prompt experiment) · Appendix E, Figure 7 · Appendix F, Q6–Q7',
+    first: 'My proposal', preferred: 'My proposal',
+    said: 'He pressed “I’ll try this” without being prompted and liked getting two actions instead of a page of numbers; the summary felt like a spreadsheet with no goal. He would not pay for a summary, but would pay more for goal-based guidance that works like an assistant.' },
+  { short: 'Working towards a goal', idea: 'A plan sized to the time you actually have beats a target and streak.',
+    report: 'Sections 3 and 5 (fit the time the user has; next steps) · Appendix E, Figure 8 · Appendix F, Q8–Q9',
+    first: 'My proposal', preferred: 'My proposal for motivation and planning; Apps today for quick logging',
+    said: 'The plan felt more doable and supportive than a ring showing 0 of 3. He found the numbered week markers confusing, wanted to adjust the plan when away from home, and missed the “Log a run” button and badge.' },
+  { short: 'Notifications and data', idea: 'Alerts only when something changes, plus clear data controls, build trust.',
+    report: 'Section 3 (data protection and AI) · Appendix E, Figure 9 · Appendix F, Q10',
+    first: 'Apps today', preferred: 'Split',
+    said: 'Quick factual nudges, such as being a few hundred steps short, would get him moving, but the change alert suited bigger shifts like bedtime. He preferred my data controls, but wanted timing for each type of notification, an editable list of the data used, a privacy policy link and celebrations.' }
 ];
 const MODES = { today: 'Apps today', proposal: 'My proposal', side: 'Side by side' };
 const wide = () => window.matchMedia('(min-width: 900px)').matches;
@@ -825,7 +839,9 @@ function render(announce) {
   document.getElementById('caption').innerHTML = `<dl>
     <div><dt>Idea tested</dt><dd>${P.idea}</dd></div>
     <div><dt>In the report</dt><dd>${P.report}</dd></div>
-    <div><dt>What my participant said</dt><dd class="ph">[Added after follow-up session]</dd></div></dl>`;
+    <div><dt>Shown first</dt><dd>${P.first}</dd></div>
+    <div><dt>Preferred</dt><dd>${P.preferred}</dd></div>
+    <div><dt>What my participant said</dt><dd>${P.said}</dd></div></dl>`;
   if (announce) writeHash();
   if (announce) document.getElementById('announce').textContent = `Pair ${view.pair}, ${P.short}. ${MODES[view.mode]}.`;
 }
