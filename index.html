@@ -65,6 +65,11 @@ kbd{font:600 12px Inter,sans-serif;border:1px solid var(--border);border-bottom-
 .col-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--sec);margin:0}
 .col-label i{width:10px;height:10px;border-radius:5px;background:var(--muted)}
 .col-label.prop i{background:var(--lime)}
+.col-label.rev i{background:transparent;box-shadow:inset 0 0 0 2px var(--lime)}
+.seg-group{flex-wrap:wrap}
+.rev-note{margin:-8px 0 18px;color:var(--sec);font-size:14px;max-width:70ch;border-left:3px solid var(--lime);padding-left:12px}
+.stage-foot{display:flex;justify-content:center;margin-top:24px}
+.stage-foot .lnk{align-self:center;font-size:14px}
 
 /* phone frame */
 .phone{position:relative;width:min(390px,100%);height:var(--phone-h);border-radius:44px;background:var(--page);overflow:hidden;box-shadow:0 0 0 10px #1A1D22,0 0 0 11px var(--border),0 24px 60px rgba(0,0,0,.5);margin:11px 0}
@@ -88,7 +93,7 @@ footer.site-foot{margin-top:64px;border-top:1px solid var(--div);padding-top:24p
 }
 @media (max-width:460px){
   .wrap{padding:28px 0 40px}
-  .site-head,.intro-text,.controls,.pair-title,.caption,footer.site-foot,h2.sec{margin-left:16px;margin-right:16px}
+  .site-head,.intro-text,.controls,.pair-title,.rev-note,.stage-foot,.caption,footer.site-foot,h2.sec{margin-left:16px;margin-right:16px}
   .caption{margin-left:16px;margin-right:16px}
   :root{--phone-h:clamp(520px,calc(100svh - 72px),844px)}
   .phone{border-radius:0;box-shadow:none;margin:0;width:100%;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
@@ -98,12 +103,12 @@ footer.site-foot{margin-top:64px;border-top:1px solid var(--div);padding-top:24p
 }
 /* inactivity hint: after 5 s without a click or key press, tappable parts of the phones glow */
 @keyframes tapGlow{0%,100%{outline-color:rgba(200,242,60,.95);box-shadow:0 0 10px 3px rgba(200,242,60,.25)}50%{outline-color:rgba(200,242,60,.5);box-shadow:0 0 22px 8px rgba(200,242,60,.45)}}
-body.idle-hint .scr :is([data-act]:not([data-act="dead"]),label.sw,label.opt){animation:tapGlow 1.6s ease-in-out infinite;outline:2px solid rgba(200,242,60,.95);outline-offset:4px;border-radius:8px;position:relative;z-index:1}
+body.idle-hint .scr :is([data-act]:not([data-act="dead"]),label.sw,label.opt,select){animation:tapGlow 1.6s ease-in-out infinite;outline:2px solid rgba(200,242,60,.95);outline-offset:4px;border-radius:8px;position:relative;z-index:1}
 body.idle-hint .scr :is(.info,.close){border-radius:22px}
-body.idle-hint .scr [inert] :is([data-act],label){animation:none;outline:none;box-shadow:none}
+body.idle-hint .scr [inert] :is([data-act],label,select){animation:none;outline:none;box-shadow:none}
 @media (prefers-reduced-motion:reduce){
-  body.idle-hint .scr :is([data-act]:not([data-act="dead"]),label.sw,label.opt){animation:none;box-shadow:0 0 14px 4px rgba(200,242,60,.35)}
-  body.idle-hint .scr [inert] :is([data-act],label){box-shadow:none}
+  body.idle-hint .scr :is([data-act]:not([data-act="dead"]),label.sw,label.opt,select){animation:none;box-shadow:0 0 14px 4px rgba(200,242,60,.35)}
+  body.idle-hint .scr [inert] :is([data-act],label,select){box-shadow:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
@@ -199,6 +204,25 @@ legend.h15{padding:0;margin:0 0 6px}
 .sheet p{font-size:15px;line-height:1.55}
 .close{width:44px;height:44px;border:none;background:var(--chip);border-radius:22px;color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
 .close:hover{background:#2C3138}
+
+/* revised screens */
+[hidden]{display:none!important}
+.chev{display:inline-flex;transform:rotate(90deg);transition:transform .15s}
+.chev.up{transform:rotate(-90deg)}
+.hintbar{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#3A2414;color:var(--orange-text);border-radius:10px;padding:2px 6px 2px 12px;font-size:13px;font-weight:600}
+.hintbar>span{display:flex;align-items:center;gap:8px}
+.hintbar .ev{color:var(--text)}
+.badge{display:inline-flex;align-items:center;gap:6px;background:#3A2414;color:var(--orange-text);border-radius:999px;padding:3px 10px 3px 5px;font-size:12px;font-weight:600}
+.badge svg{width:16px;height:16px}
+.choice{min-height:48px;width:100%;text-align:left;padding:10px 14px;border:1px solid var(--btn-border);border-radius:12px;background:var(--card);color:var(--text);font:600 14px Inter,sans-serif;cursor:pointer}
+.choice[aria-pressed="true"]{background:var(--lime-soft);border-color:var(--lime);color:var(--lime-hi)}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--chip);border-radius:14px;padding:6px}
+.stepper .close{font-size:22px;font-weight:600;background:var(--card)}
+.selrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;flex-wrap:wrap}
+.selrow .d{display:flex;flex-direction:column;gap:2px;flex:1 1 150px;cursor:pointer}
+.scr select{min-height:44px;flex:0 0 auto;max-width:100%;background:var(--chip);color:var(--text);border:1px solid var(--btn-border);border-radius:10px;padding:0 10px;font:600 13px Inter,sans-serif;cursor:pointer}
+.sw.off .d>span:first-child{color:var(--muted)}
+.sw.off .d>span:last-child{font-style:italic}
 </style>
 </head>
 <body>
@@ -232,12 +256,15 @@ legend.h15{padding:0;margin:0 0 6px}
             <button class="mode" data-mode="today" aria-pressed="false">Apps today</button>
             <button class="mode" data-mode="proposal" aria-pressed="false">My proposal</button>
             <button class="mode" data-mode="side" aria-pressed="false">Side by side</button>
+            <button class="mode" data-mode="revised" aria-pressed="false">Revised</button>
           </div>
           <span class="hint">Scroll inside each phone. <kbd>←</kbd> <kbd>→</kbd> switch pairs</span>
         </div>
       </div>
       <h3 class="pair-title" id="pair-title"></h3>
+      <p class="rev-note" id="rev-note" hidden>Revised after the 15 December 2026 feedback session. These changes have not been tested with a participant yet.</p>
       <div class="stage" id="stage"></div>
+      <div class="stage-foot" id="stage-foot" hidden><button class="lnk" id="cmp-toggle"></button></div>
       <div class="caption" id="caption"></div>
     </section>
   </main>
@@ -346,7 +373,14 @@ const S = {
   p3p: { open1: true, open2: false, choice: null },
   p4p: { feel: null },
   p5t: { n1: true, n2: true, n3: true, n4: true, p1: true },
-  p5p: { mode: 1, train: false, outside: false, loc: false }
+  p5p: { mode: 1, train: false, outside: false, loc: false },
+  // revised screens (reset on reload)
+  p1r: { key: 'hrv', cmp: false, help: false },
+  p2r: { range: 'month', th: 23, hintSeen: false },
+  p3r: { open1: true, open2: false, choice: null },
+  p4r: { feel: null, done: 0, log: [], paused: false, longer: false, sheet: null, logMin: 20, logFeel: null },
+  p5r: { w_chg: 'matters', w_fact: 'evening', w_cele: 'evening', w_week: 'morning',
+         u_bed: true, u_rhr: true, u_steps: true, u_runs: true, loc: false, train: false, outside: false, sheet: null }
 };
 
 const INFO = {
@@ -754,13 +788,447 @@ function nudgeProposed(uid, st) {
   </div>`;
 }
 
+/* =====================================================================
+   REVISED SCREENS (p1r–p5r): changes made after the 15 December 2026
+   feedback session. New functions only: the tested screens above are
+   left exactly as they were (git tag v1-tested).
+   ===================================================================== */
+const hhmm = (h) => (h === 24 ? '00:00' : h + ':00');
+const sheetHead = (id, title, closeAct, esc) => `<div class="row" style="align-items:center;gap:12px"><h2 id="${id}" class="ttl">${title}</h2><button class="close" data-act="${closeAct}"${esc ? ' data-esc' : ''} aria-label="Close">${ic.close}</button></div>`;
+
+/* ---------- P1r: explaining a metric ---------- */
+const HELP = {
+  sleep: 'Your tracker estimates sleep from how you move and your heart rate. Bedtime and total time asleep are the most reliable parts; the stages are a best guess. Wear it snugly and charge it before bed so nights aren’t missed.',
+  rhr: 'Resting heart rate is taken mainly while you sleep, when your body is most still. It drifts up and down by a few beats from night to night, so the app compares each night with your own last four weeks.',
+  hrv: 'HRV is worked out from the gaps between heartbeats while you sleep. It changes a lot from night to night, so the app compares each night with your own last four weeks rather than with other people. Alcohol, late meals, illness and hard training can all lower it for a night or two.',
+  steps: 'Steps are counted from the movement of your wrist, so pushing a trolley may count fewer steps and cooking or gesturing may add a few. Compare weeks rather than single days.',
+  azm: 'You earn 1 minute for each minute in the fat-burn zone and 2 for each minute in the cardio or peak zones. Your zones are set from your age and resting heart rate.',
+  cardio: 'The cardio zone is hard effort, roughly where talking in full sentences gets difficult. The zone is set from your age and resting heart rate.',
+  stress: 'The score combines your heart rate, HRV, sleep and activity. It shows how your body is coping, not how you feel, so a busy but happy day can still score lower.',
+  water: 'The tracker can’t measure what you drink. Hydration only shows what you log yourself, so you can hide the tile if you don’t use it.'
+};
+function todayRevised(uid, st) {
+  const iBtn = (k, label) => `<button class="info" data-act="info" data-arg="${k}" aria-label="${label}" aria-haspopup="dialog">${ic.info}</button>`;
+  const tile = (title, k, aLabel, inner) =>
+    `<div class="card t"><div class="row"><div class="lbl">${title}</div>${iBtn(k, aLabel)}</div>${inner}</div>`;
+  const body = `
+  <div class="head"><div class="s13m">Sunday 29 October</div><h1 class="ttl">Today</h1></div>
+  <div class="card">
+    <div class="row"><div class="lbl">Sleep</div>${iBtn('sleep', 'What is sleep?')}</div>
+    <div class="big" style="font-size:36px;line-height:1">6h 44m</div>
+    <div class="s13m">23:10 – 05:55</div>
+    <div class="stages" role="img" aria-label="Sleep stages: deep 62 minutes, REM 87 minutes, light 193 minutes, awake 62 minutes">
+      <div style="width:15%;background:#C8F23C"></div><div style="width:22%;background:#8FB22B"></div><div style="width:48%;background:#6B8530"></div><div style="width:15%;background:#FF8A3D"></div>
+    </div>
+    <div class="row" style="font-size:12px;color:var(--muted)" aria-hidden="true"><span>Deep 62m</span><span>REM 87m</span><span>Light 193m</span><span>Awake 62m</span></div>
+  </div>
+  <div class="g2">
+    ${tile('Resting heart rate', 'rhr', 'What is resting heart rate?', `<div class="big" style="font-size:26px">60 <span class="unit">bpm</span></div><button class="lnk" data-act="goto" data-arg="2">See trend${ic.chev}</button>`)}
+    ${tile('Heart rate variability', 'hrv', 'What is heart rate variability?', `<div class="big" style="font-size:26px">41 <span class="unit">ms</span></div>`)}
+    ${tile('Steps yesterday', 'steps', 'What are steps?', `<div class="big" style="font-size:26px">9,378</div><div class="bar"><i style="width:94%"></i></div><div class="s12m">of 10,000</div>`)}
+    ${tile('Active Zone Minutes', 'azm', 'What are Active Zone Minutes?', `<div class="big" style="font-size:26px">119 <span class="unit">/ 150</span></div><div class="bar"><i style="width:79%"></i></div><div class="s12m">this week</div>`)}
+    ${tile('Cardio zone minutes', 'cardio', 'What are cardio zone minutes?', `<div class="big" style="font-size:26px">9 <span class="unit">min</span></div><div class="s12m">yesterday</div>`)}
+    ${tile('Stress management', 'stress', 'What is the stress management score?', `<div class="big" style="font-size:26px">77 <span class="unit">/ 100</span></div>`)}
+    ${tile('Hydration', 'water', 'What is hydration?', `<div class="big" style="font-size:26px;color:var(--muted)">—</div><div class="s12m">Not logged</div>`)}
+    <div class="dash"><button class="lnk" data-act="dead">Edit tiles</button></div>
+  </div>`;
+  const open = st.key;
+  let sheet = '';
+  if (open && st.help) {
+    const t = INFO.proposed[open];
+    sheet = `<div class="scrim"><div class="sheet" role="dialog" aria-labelledby="${uid}-dt">
+      <div class="row" style="align-items:center;gap:12px"><button class="lnk s15" data-act="helpback" data-esc>${ic.back}Back</button><button class="close" data-act="close" aria-label="Close">${ic.close}</button></div>
+      <div style="display:flex;flex-direction:column;gap:4px"><div class="eyebrow lime">Help centre</div><h2 id="${uid}-dt" class="ttl">${t.title}</h2></div>
+      <p>${HELP[open]}</p>
+      <p class="s12m" style="font-size:12px">In this prototype, this short page stands in for the full help centre.</p>
+    </div></div>`;
+  } else if (open) {
+    const t = INFO.proposed[open];
+    sheet = `<div class="scrim"><div class="sheet" role="dialog" aria-labelledby="${uid}-dt">
+      <div class="row" style="align-items:center;gap:12px"><h2 id="${uid}-dt" class="ttl">${t.title}</h2><button class="close" data-act="close" aria-label="Close">${ic.close}</button></div>
+      <div style="display:flex;flex-direction:column;gap:4px"><div class="eyebrow">What it measures</div><p>${t.what}</p></div>
+      <div class="soft"><div class="eyebrow">Your normal, last 4 weeks</div><p style="font-weight:600;line-height:1.5">${t.normal}</p></div>
+      <div style="display:flex;flex-direction:column;gap:4px"><div class="eyebrow">How to use it</div><p>${t.use}</p></div>
+      <div style="border-top:1px solid var(--div);padding-top:4px;display:flex;flex-direction:column;gap:8px">
+        <button class="ev" data-act="toggle" data-arg="cmp" aria-expanded="${!!st.cmp}" aria-controls="${uid}-cmp"><span class="chev${st.cmp ? ' up' : ''}">${ic.chev}</span>Compare with others</button>
+        <div id="${uid}-cmp" class="grey"${st.cmp ? '' : ' hidden'}>
+          <div class="eyebrow">Good to know</div><p>${INFO.typical[open].use}</p>
+          <p class="s12m">General information for everyone. Your own normal above is the better guide for you.</p>
+        </div>
+      </div>
+      <p class="s12m" style="font-size:12px">${t.note}</p>
+      <button class="lnk s14" data-act="help" aria-haspopup="dialog">Learn more in the help centre${ic.chev}</button>
+    </div></div>`;
+  }
+  return `<div class="scr"><div class="body"${open ? ' inert' : ''}>${body}</div>${sheet}</div>`;
+}
+
+/* ---------- P2r: looking at a trend ---------- */
+// Splits the nights that have both a reading and a bedtime at a bedtime threshold (hours after midnight).
+function lateSplit(th) {
+  const late = [], early = [];
+  D.rhrDaily.forEach((r, i) => {
+    const b = D.bedDaily[i];
+    if (r === null || b === null) return;
+    (b >= th ? late : early).push(r);
+  });
+  const avg = (a) => (a.length ? (a.reduce((t, v) => t + v, 0) / a.length).toFixed(1) : '–');
+  return { late: { nights: late.length, rhr: avg(late) }, early: { nights: early.length, rhr: avg(early) } };
+}
+function rhrRevised(uid, st) {
+  const week = st.range === 'week', th = st.th, T = hhmm(th), split = lateSplit(th);
+  const from = week ? 21 : 0;
+  const vals = D.rhrDaily.slice(from), beds = D.bedDaily.slice(from), n = vals.length;
+  const W = 300, H = 192, x0 = 34, x1 = 278, xEnd = 296, yT = 14, yB = 160, lo = 54, hi = 68;
+  const padL = week ? 30 : 8, xR = week ? 266 : x1;
+  const X = (i) => x0 + padL + i / (n - 1) * (xR - x0 - padL);
+  const Y = (v) => yB - (v - lo) / (hi - lo) * (yB - yT);
+  const s = series(vals, X, Y, yB);
+  const gid = uid + '-g';
+  const isLate = (i) => beds[i] !== null && beds[i] >= th;
+  let svg = grad(gid, 0.22);
+  svg += `<rect x="${x0}" y="${f1(Y(64))}" width="${xEnd - x0}" height="${f1(Y(60) - Y(64))}" rx="6" fill="#C8F23C" fill-opacity="0.10"/>`;
+  [[65, '#252A30'], [60, '#252A30'], [55, '#2A2F36']].forEach(([v, c]) => {
+    svg += `<line x1="${x0}" x2="${xEnd}" y1="${f1(Y(v))}" y2="${f1(Y(v))}" stroke="${c}" stroke-width="1"/>` +
+           `<text x="26" y="${f1(Y(v) + 4)}" font-size="11" text-anchor="end" fill="#9CA3AB">${v}</text>`;
+  });
+  svg += `<path d="${s.area}" fill="url(#${gid})"/><path d="${s.line}" fill="none" stroke="#C8F23C" stroke-opacity="0.55" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/>`;
+  vals.forEach((v, i) => {
+    if (v === null) return;
+    svg += dot(X(i), Y(v), week ? 5.5 : 4, isLate(i) ? '#FF8A3D' : '#EAFF00');
+  });
+  if (week) {
+    vals.forEach((v, i) => {
+      if (v === null) svg += `<text x="${f1(X(i))}" y="${f1(Y(56))}" font-size="11" text-anchor="middle" fill="#9CA3AB">no data</text>`;
+      else svg += `<text x="${f1(X(i))}" y="${f1(Y(v) - 11)}" font-size="11" font-weight="700" text-anchor="middle" fill="#F3F5F7">${v.toFixed(1)}</text>`;
+    });
+  } else {
+    svg += `<text x="${f1(X(16))}" y="${f1(Y(66.3) - 10)}" font-size="11" font-weight="700" text-anchor="middle" fill="#F3F5F7">High 66.3</text>`;
+    svg += `<text x="${f1(X(6))}" y="${f1(Y(55.5) + 18)}" font-size="11" font-weight="700" text-anchor="middle" fill="#F3F5F7">Low 55.5</text>`;
+  }
+  const xl = week ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d, i) => [i, d])
+                  : [[0,'2 Oct'],[7,'9 Oct'],[14,'16 Oct'],[21,'23 Oct'],[27,'29 Oct']];
+  xl.forEach(([i, t]) => { svg += `<text x="${f1(X(i))}" y="184" font-size="11" text-anchor="middle" fill="#9CA3AB">${t}</text>`; });
+
+  const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const lateDays = week ? days.filter((d, i) => isLate(i)) : [];
+  const list = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0]);
+  const band = ' A shaded band marks the usual range of 60 to 64 bpm.';
+  const aria = week
+    ? 'Line chart of resting heart rate, Monday 23 to Sunday 29 October: no data Monday, then 62.0, 63.3, 58.9, 61.0 and 60.0 bpm, no data Sunday.' +
+      (lateDays.length ? ` ${list(lateDays)} ${lateDays.length > 1 ? 'were nights' : 'was a night'} in bed at ${T} or later, shown as orange dots.` : ` No nights in bed at ${T} or later this week.`) + band
+    : 'Line chart of resting heart rate each night from 2 to 29 October, between 55.5 bpm on 8 October and 66.3 bpm on 18 October, highest in the week from 16 October. Gaps on 14, 17, 23 and 29 October where there is no data.' +
+      ` Orange dots mark the ${split.late.nights} nights in bed at ${T} or later.` + band;
+  const stats = week
+    ? { avg: '61.0', low: '58.9', lowDay: 'Thu 26 Oct', high: '63.3', highDay: 'Wed 25 Oct' }
+    : { avg: '61.8', low: '55.5', lowDay: 'Sun 8 Oct', high: '66.3', highDay: 'Wed 18 Oct' };
+  const sb = (l, v, sub) => `<div class="card sm"><div class="s12m" style="font-size:12px">${l}</div><div class="big" style="font-size:22px">${v}</div><div class="s11m">${sub}</div></div>`;
+  const thBtn = (h) => `<button data-act="th" data-arg="${h}" aria-pressed="${th === h}">${hhmm(h)}</button>`;
+
+  return `<div class="scr" style="padding-top:16px">
+  <button class="lnk s15" data-act="goto" data-arg="1">${ic.back}Today</button>
+  <div style="display:flex;flex-direction:column;gap:6px">
+    <h1 class="ttl s28">Resting heart rate</h1>
+    <div style="display:flex;align-items:baseline;gap:8px"><span class="big" style="font-size:44px;line-height:1">60</span><span style="font-size:16px;color:var(--muted)">bpm last night</span></div>
+    <div style="font-size:14px;color:var(--lime-hi)">Within your usual range (60–64 bpm)</div>
+  </div>
+  <div class="seg2" role="group" aria-label="Time range">
+    <button data-act="range" data-arg="week" aria-pressed="${week}">7 days</button>
+    <button data-act="range" data-arg="month" aria-pressed="${!week}">4 weeks</button>
+  </div>
+  <div class="card" style="gap:12px">
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <div class="h14">${week ? 'Mon 23 – Sun 29 October' : '2 – 29 October'}</div>
+      <div style="font-size:13px;line-height:1.45;color:var(--muted)">Each dot is one night’s reading. Orange dots are nights you went to bed at ${T} or later. The shaded band is your usual range.</div>
+    </div>
+    ${st.hintSeen ? '' : `<div class="hintbar"><span><span class="sw-dot" style="background:#FF8A3D"></span>Orange dot = a late night</span><button class="ev" data-act="hintok">Got it</button></div>`}
+    <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">${svg}</svg>
+    <ul class="legend">
+      <li><span class="sw-dot" style="background:#EAFF00"></span>In bed before ${T}</li>
+      <li><span class="sw-dot" style="background:#FF8A3D"></span>In bed ${T} or later</li>
+      <li><span class="sw-band" style="background:rgba(200,242,60,.22)"></span>Usual range (60–64 bpm)</li>
+      <li><span class="sw-gap"></span>Gap in the line = no data</li>
+    </ul>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div class="h14" id="${uid}-th">Late bedtime means after</div>
+      <div class="seg2" role="group" aria-labelledby="${uid}-th">${thBtn(22)}${thBtn(23)}${thBtn(24)}</div>
+    </div>
+  </div>
+  <div class="g3">${sb('Average', stats.avg, 'bpm')}${sb('Lowest', stats.low, stats.lowDay)}${sb('Highest', stats.high, stats.highDay)}</div>
+  <div class="card" style="gap:12px">
+    <h2 class="h16">What moves with it</h2>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <div class="h14">Later bedtimes</div>
+      <div class="p13" aria-live="polite">On the ${split.late.nights} nights you went to bed at ${T} or later it averaged <b>${split.late.rhr} bpm</b>, against <b>${split.early.rhr} bpm</b> on the ${split.early.nights} earlier nights. Your highest week (from 16 Oct) was also your latest for bedtimes.</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--div);padding-top:12px">
+      <div class="h14">No link found between your HRV and bedtime</div>
+      <div class="p13">Your HRV didn't rise or fall with your bedtime this month.</div>
+    </div>
+    <p class="s12m">A pattern across 24 nights, not proof of cause.</p>
+  </div>
+  <div class="s12m">Measured while you sleep. No data on 14, 17, 23 and 29 Oct. For most adults a resting heart rate between 60 and 100 bpm is typical. Not a medical measurement.</div>
+  </div>`;
+}
+
+/* ---------- P3r: weekly review ---------- */
+function actionRevised(uid, st) {
+  const label = (o) => o ? 'Hide the evidence' : 'Why we suggest this';
+  let decision;
+  if (st.choice === 'yes') decision = `<div class="soft" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px;border-radius:12px;padding:14px 16px"><span style="display:flex;gap:8px;font-size:14px;font-weight:600;color:var(--lime-hi)">${ic.check}<span>Confirmed. Added to your week. We'll check in on Sunday.</span></span><button class="ev" data-act="choice" data-arg="none">Undo</button></div>`;
+  else if (st.choice === 'no') decision = `<div class="grey" style="flex-direction:row;align-items:center;justify-content:space-between;gap:10px;border-radius:12px;padding:14px 16px"><span style="font-size:14px;color:var(--sec)">No problem. What got in the way?</span><button class="ev" data-act="choice" data-arg="none">Undo</button></div>`;
+  else decision = `<div style="display:flex;gap:10px"><button class="btn pri" data-act="choice" data-arg="yes">I'll try this</button><button class="btn sec" data-act="choice" data-arg="no">Not this week</button></div>`;
+
+  return `<div class="scr">
+  <div class="head"><div class="s13m">Week of 30 October</div><h1 class="ttl">This week's focus</h1></div>
+  <div class="soft" style="flex-direction:row;align-items:center;gap:12px;padding:14px 16px">${ic.target}
+    <div style="display:flex;flex-direction:column;gap:2px"><div style="font-size:12px;color:var(--lime-hi)">Your goal</div><div style="font-size:15px;font-weight:600">Get back to running: 3 short runs a week</div></div></div>
+  <div class="card l">
+    <div class="eyebrow lime">Action 1</div>
+    <h2 style="font-size:19px;line-height:1.3;font-weight:600">Be in bed by 23:00 on three nights</h2>
+    <p class="p14">Your bedtime has moved 1h 38m later since the start of the month. Later nights go with a higher resting heart rate and fewer steps the same day, which makes a run less likely.</p>
+    <button class="ev" data-act="toggle" data-arg="open1" aria-expanded="${st.open1}" aria-controls="${uid}-e1">${ic.trend}${label(st.open1)}</button>
+    <div id="${uid}-e1" ${st.open1 ? '' : 'hidden'} style="flex-direction:column;gap:10px;border-top:1px solid var(--div);padding-top:12px;display:${st.open1 ? 'flex' : 'none'}">
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div class="h14">Your average bedtime, week by week</div>
+        <div style="font-size:13px;line-height:1.45;color:var(--muted)">It has moved 1h 38m later in four weeks. 13 of your last 24 nights were after 23:00.</div>
+      </div>
+      ${bedtimeChart(uid)}
+      <table class="cmp" style="display:table;width:100%;border-collapse:collapse">
+        <thead><tr><td></td><th scope="col" style="color:var(--lime)">Before 23:00</th><th scope="col" style="color:var(--orange-text)">23:00 or later</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Resting HR</th><td>${D.early.rhr} bpm</td><td>${D.late.rhr} bpm</td></tr>
+          <tr><th scope="row">Steps that day</th><td>${D.early.steps}</td><td>${D.late.steps}</td></tr>
+        </tbody>
+      </table>
+      <p class="s12m">A pattern across 24 nights, not proof that late nights cause it.</p>
+    </div>
+  </div>
+  <div class="card l">
+    <div class="eyebrow lime">Action 2</div>
+    <h2 style="font-size:19px;line-height:1.3;font-weight:600">One 20-minute easy run</h2>
+    <p class="p14">Start with one run, not three. Twenty minutes at a pace where you can still talk. Next week's plan builds on how this one goes.</p>
+    <button class="ev" data-act="toggle" data-arg="open2" aria-expanded="${st.open2}" aria-controls="${uid}-e2">${ic.trend}${label(st.open2)}</button>
+    <div id="${uid}-e2" ${st.open2 ? '' : 'hidden'} style="flex-direction:column;gap:8px;border-top:1px solid var(--div);padding-top:12px;font-size:13px;line-height:1.5;display:${st.open2 ? 'flex' : 'none'}">
+      <div><b>1 run</b> in the last four weeks: ${D.run.day}, ${D.run.min} min, average heart rate ${D.run.hr} bpm.</div>
+      <div>Cardio zone minutes per week: ${D.weeks.cardio.join(', ')}.</div>
+      <div style="color:var(--muted)">Twenty minutes fits even your busiest week so far.</div>
+    </div>
+  </div>
+  <p class="s13m" style="margin-top:-4px">You can edit or swap either action.</p>
+  <div class="card" style="flex-direction:row;gap:12px">${ic.infoGrey}
+    <div style="display:flex;flex-direction:column;gap:4px"><div class="h14">About your HRV</div>
+    <p class="p13">It ranged from 8 to 44 ms this month and didn't follow your bedtime. One low night is normal noise, so there's nothing to act on from a single reading.</p></div></div>
+  <div aria-live="polite">${decision}</div>
+  <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;flex-direction:column;gap:6px" class="s12m">
+    <div>Based on 24 of 28 days. No data on 14, 17, 23 and 29 Oct. Steps can include wrist movement; distance is off because location is off.</div>
+    <div>General wellness guidance, not medical advice. If something feels wrong, talk to a GP.</div>
+  </div>
+  </div>`;
+}
+
+/* ---------- P4r: working towards a goal ---------- */
+const PLAN4 = {
+  base:   { target: 'Target: 3 short runs a week by week 3', weeks: [
+    { runs: 1, min: 20, words: 'One 20-minute run' }, { runs: 2, min: 20, words: 'Two 20-minute runs' }, { runs: 3, min: 20, words: 'Three runs of 20 to 25 minutes' }] },
+  longer: { target: 'Target: 2 longer runs a week by week 3', weeks: [
+    { runs: 1, min: 25, words: 'One 25-minute run' }, { runs: 1, min: 35, words: 'One 35-minute run' }, { runs: 2, min: 30, words: 'Two 30-minute runs' }] }
+};
+const WEEK_START = ['30 Oct', '6 Nov', '13 Nov', '20 Nov'];
+const FEEL_ADJ = { Easy: 5, 'About right': 0, Hard: -5 };
+// What the next session is, given the plan state.
+function p4Next(st) {
+  const plan = PLAN4[st.longer ? 'longer' : 'base'];
+  const done1 = st.done >= plan.weeks[0].runs;
+  const next = done1 ? plan.weeks[1] : plan.weeks[0];
+  const last = st.log[st.log.length - 1];
+  const adj = done1 && last && last.feel ? FEEL_ADJ[last.feel] : 0;
+  return { plan, done1, min: Math.max(15, next.min + adj), last, adj };
+}
+function goalRevised(uid, st) {
+  const { plan, done1, min, last, adj } = p4Next(st);
+  const off = st.paused ? 1 : 0;
+  const w1 = plan.weeks[0];
+  const weeksDone = done1 ? 1 : 0;
+  const pct = Math.round(Math.min(st.done / w1.runs, 1) / 3 * 100);
+  const badge = `<span class="badge">${ic.badge}Week 1 done</span>`;
+  const words = { 20: 'Twenty', 25: 'Twenty-five' };
+
+  let eyebrow, text;
+  if (done1) {
+    eyebrow = `Next session · week 2, from Mon ${WEEK_START[1 + off]}`;
+    text = last && last.feel
+      ? (adj > 0 ? 'Five minutes longer, because your last run felt easy.' : adj < 0 ? 'Five minutes shorter, because your last run felt hard.' : 'The same length, because your last run felt about right.')
+      : 'Any day that week, at a pace where you can still talk.';
+  } else if (st.paused) {
+    eyebrow = 'Next session · paused this week';
+    text = `You're away this week, so nothing is due. Week 1 now starts on Monday ${WEEK_START[1]}.`;
+  } else {
+    eyebrow = 'Next session';
+    text = 'Any day this week, at a pace where you can still talk. Log it and the next session adjusts to how it went.';
+  }
+  const status = [
+    st.paused ? `Paused. Every week ${done1 ? 'still to come ' : ''}moves back by one, so week ${done1 ? 2 : 1} now starts on ${WEEK_START[done1 ? 2 : 1]} and the plan finishes a week later. Your goal stays the same.` : '',
+    st.longer ? `Switched to fewer, longer runs: ${w1.words.toLowerCase()} this week, building to ${plan.weeks[2].words.toLowerCase()}.` : ''
+  ].filter(Boolean).join(' ');
+
+  const weekRow = (w, i) => {
+    const now = i === 0;
+    let sub;
+    if (i === 0) sub = done1 ? badge : `${Math.min(st.done, w.runs)} of ${w.runs} done`;
+    else if (i === 1) sub = done1 ? 'Up next' : 'Starts after week 1';
+    else sub = 'Your goal';
+    const logged = i === 0 && st.log.length
+      ? `<div class="s12m" style="font-size:12px">Logged: ${st.log.map((l) => l.min + ' min' + (l.feel ? ', felt ' + l.feel.toLowerCase() : '')).join('; ')}</div>` : '';
+    return `<li style="display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:12px;${now && !done1 ? 'background:var(--lime-soft)' : 'border:1px solid var(--div)'}">
+      <div class="eyebrow"${now && !done1 ? ' style="color:var(--lime-hi)"' : ''}>Week ${i + 1} · from ${WEEK_START[i + (i === 0 && done1 ? 0 : off)]}</div>
+      <div class="h14">${w.words}</div>
+      <div style="font-size:12px;color:var(--muted)">${sub}</div>${logged}</li>`;
+  };
+  const mini = (k, vals, aria) => sparkline(uid + '-m' + k, vals, 96, 36, aria, { pad: 5, top: 6, bottom: 30, stroke: '#6B8530', fill: false, fixed: true });
+  const feel = (t, act, cur) => `<button class="feel" data-act="${act}" data-arg="${t}" aria-pressed="${cur === t}">${t}</button>`;
+  const choice = (act, on, label) => `<button class="choice" data-act="${act}" aria-pressed="${on}">${label}</button>`;
+
+  let sheet = '';
+  if (st.sheet === 'log') {
+    sheet = `<div class="scrim"><div class="sheet" role="dialog" aria-labelledby="${uid}-lt">
+      ${sheetHead(uid + '-lt', 'Log a run', 'sheetclose', true)}
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="h14" id="${uid}-dur">How long?</div>
+        <div class="stepper" role="group" aria-labelledby="${uid}-dur">
+          <button class="close" data-act="logmin" data-arg="-5" aria-label="5 minutes less">−</button>
+          <output class="big" aria-live="polite" style="font-size:30px">${st.logMin} min</output>
+          <button class="close" data-act="logmin" data-arg="5" aria-label="5 minutes more">+</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="h14" id="${uid}-lf">How did it feel?</div>
+        <div style="display:flex;gap:8px" role="group" aria-labelledby="${uid}-lf">${feel('Easy', 'logfeel', st.logFeel)}${feel('About right', 'logfeel', st.logFeel)}${feel('Hard', 'logfeel', st.logFeel)}</div>
+      </div>
+      <button class="btn pri" style="flex:none" data-act="logsave">Save run</button>
+      <p class="s12m" style="font-size:12px">Saved runs stay on this page only and reset when you reload.</p>
+    </div></div>`;
+  }
+
+  const body = `
+  <div class="head"><div class="s13m">Goal · started 30 October</div><h1 class="ttl">Back to running</h1><div style="font-size:14px;color:var(--sec)">${plan.target}</div></div>
+  <div style="background:var(--lime);color:var(--page);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px">
+    <div class="eyebrow" style="color:#2F3A10">${eyebrow}</div>
+    <div class="big" style="font-size:26px;line-height:1.15">Easy run · ${min} min</div>
+    <p style="font-size:14px;line-height:1.55;color:#1F270A">${text}</p>
+    ${done1 ? '' : `<p style="font-size:13px;line-height:1.5;color:#2F3A10">Based on your last run (16 Oct): ${D.run.min} min, average heart rate ${D.run.hr} bpm. ${words[w1.min]} minutes is well within that.</p>`}
+  </div>
+  <button class="btn sec" style="flex:none;min-height:52px;font-size:16px" data-act="sheet" data-arg="log" aria-haspopup="dialog">Log a run</button>
+  ${done1 ? `<div class="card" style="flex-direction:row;align-items:center;gap:12px"><div class="ico" style="background:#3A2414">${ic.badge}</div><div style="display:flex;flex-direction:column;gap:2px"><div class="h14">Week 1 done</div><div class="s12m" style="font-size:12px">Nice work. That's the first week of your plan complete.</div></div></div>` : ''}
+  <div class="card l" style="gap:12px">
+    <h2 class="h16">The three-week plan</h2>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div class="row" style="align-items:baseline"><span class="h14" id="${uid}-pl">Week 1 of 3</span><span class="s12m">${weeksDone} of 3 weeks done</span></div>
+      <div class="bar" role="progressbar" aria-labelledby="${uid}-pl" aria-valuemin="0" aria-valuemax="3" aria-valuenow="${weeksDone}" aria-valuetext="${weeksDone} of 3 weeks done"><i style="width:${pct}%"></i></div>
+    </div>
+    <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">${plan.weeks.map(weekRow).join('')}</ul>
+  </div>
+  <div class="card l" style="gap:10px">
+    <h2 class="h16">Adjust plan</h2>
+    ${choice('pause', st.paused, 'I’m away this week (pause, keep my goal)')}
+    ${choice('longer', st.longer, 'Move to fewer, longer runs')}
+    <p class="s12m" aria-live="polite">${status || 'Change the plan when your week changes. Your goal stays the same unless you change it.'}</p>
+  </div>
+  <div class="card l" style="gap:12px">
+    <h2 class="h16">Is it working?</h2>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="row" style="align-items:center;gap:12px">
+        <div style="display:flex;flex-direction:column;gap:2px"><div class="h14">Runs per week</div><div class="s12m" style="font-size:12px">Goal: ${plan.weeks[2].runs} a week by week 3</div></div>
+        <div style="display:flex;gap:6px" role="img" aria-label="Runs per week over the last four weeks: 0, 0, 1, 0">${D.weeks.runs.map((r) => `<div class="pill${r ? ' on' : ''}">${r}</div>`).join('')}</div>
+      </div>
+      <div class="row" style="align-items:center;gap:12px">
+        <div style="display:flex;flex-direction:column;gap:2px"><div class="h14">Cardio zone minutes</div><div class="s12m" style="font-size:12px">Per week: ${D.weeks.cardio.join(', ')}</div></div>
+        ${mini(1, D.weeks.cardio, 'Cardio zone minutes per week: 62, 35, 41, 55')}
+      </div>
+      <div class="row" style="align-items:center;gap:12px">
+        <div style="display:flex;flex-direction:column;gap:2px"><div class="h14">Resting heart rate</div><div class="s12m" style="font-size:12px">Weekly: 60, 62, 65, 61 bpm</div></div>
+        ${mini(2, D.weeks.rhr, 'Weekly resting heart rate: 60, 62, 65, 61 bpm')}
+      </div>
+      <div class="s12m">Last four weeks, oldest first. The bright dot is this week.</div>
+    </div>
+    <p style="font-size:13px;line-height:1.5;color:var(--sec);background:var(--chip);border-radius:10px;padding:10px 12px">Too early to tell. After three weeks of runs we'll compare these with today and say plainly whether they've moved.</p>
+  </div>
+  <div class="card l">
+    <h2 class="h16" id="${uid}-fh">After your run: how did it feel?</h2>
+    <div style="display:flex;gap:8px" role="group" aria-labelledby="${uid}-fh">${feel('Easy', 'feel', st.feel)}${feel('About right', 'feel', st.feel)}${feel('Hard', 'feel', st.feel)}</div>
+    <div class="s12m">Your answer sets the length of the next session.</div>
+  </div>
+  <div class="s12m">General wellness guidance, not medical advice.</div>`;
+  return `<div class="scr"><div class="body"${sheet ? ' inert' : ''}>${body}</div>${sheet}</div>`;
+}
+
+/* ---------- P5r: notifications and data ---------- */
+function nudgeRevised(uid, st) {
+  const WHEN = [['off', 'Off'], ['morning', 'Morning'], ['evening', 'Evening'], ['matters', 'Only when it matters']];
+  const sel = (k, title, sub) => `<div class="selrow"><label for="${uid}-${k}" class="d"><span class="h14">${title}</span><span class="s12m" style="font-size:12px">${sub}</span></label>
+    <select id="${uid}-${k}" data-set="${k}">${WHEN.map(([v, l]) => `<option value="${v}"${st[k] === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>`;
+  const use = (k, title, onTxt) => `<label class="sw top${st[k] ? '' : ' off'}"><span class="d"><span style="font-weight:600">${title}</span><span class="s12m" style="font-size:12px">${st[k] ? onTxt : 'Not used: turned off by you'}</span></span><input type="checkbox" data-set="${k}"${st[k] ? ' checked' : ''}></label>`;
+  const sw = (k, title, sub) => `<label class="sw top"><span class="d"><span style="font-weight:600">${title}</span><span class="s12m" style="font-size:12px">${sub}</span></span><input type="checkbox" data-set="${k}"${st[k] ? ' checked' : ''}></label>`;
+  let sheet = '';
+  if (st.sheet === 'privacy') {
+    const part = (h, t) => `<div style="display:flex;flex-direction:column;gap:4px"><div class="eyebrow">${h}</div><p>${t}</p></div>`;
+    sheet = `<div class="scrim"><div class="sheet" role="dialog" aria-labelledby="${uid}-pt">
+      ${sheetHead(uid + '-pt', 'Privacy, in plain English', 'sheetclose', true)}
+      ${part('What we collect', 'What your tracker records (sleep, heart rate, steps and workouts) and anything you log yourself.')}
+      ${part('What we use it for', 'Your own advice. Only the data switched on under “What this week’s advice used” is used.')}
+      ${part('Who sees it', 'No one else. We don’t sell your data. It only helps improve the AI if you turn that on, and it only goes to an outside AI assistant when you ask, after you’ve seen exactly what will be shared.')}
+      ${part('Your choices', 'Switch any type of data off, download everything, or delete your account and data at any time.')}
+      <p class="s12m" style="font-size:12px">This is an example policy for a prototype. Nothing you do on this page is saved or sent anywhere.</p>
+    </div></div>`;
+  }
+  const body = `
+  <div class="head"><div class="s13m">Settings</div><h1 class="ttl">Nudges and your data</h1></div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <h2 class="h15">What a notification looks like</h2>
+    ${notif('Something changed', 'Sun 08:30', 'Your bedtime has moved 1h 38m later', 'Over four weeks. See what it\'s linked to and one thing to try.')}
+    ${notif('Quiet week', 'Sun 08:30', 'Nothing unusual this week', 'Your numbers are in their usual range. No need to open the app.')}
+    ${notif('Quick fact', 'Sat 21:30', '622 steps to 10,000', 'A short walk would do it.')}
+  </div>
+  <fieldset class="card" style="gap:4px">
+    <legend class="h15">When should we tell you?</legend>
+    ${sel('w_chg', 'Changes', 'When something moves outside your usual range')}
+    ${sel('w_fact', 'Quick facts', 'Short nudges, like being close to your step goal')}
+    ${sel('w_cele', 'Celebrations', 'When you finish a plan week or reach a goal')}
+    ${sel('w_week', 'Weekly summary', 'A short look back at your week')}
+  </fieldset>
+  <fieldset class="card" style="gap:6px">
+    <legend class="sr">What this week's advice used</legend><h2 class="h15" aria-hidden="true">What this week's advice used</h2>
+    <p class="s12m">Switch off anything you don't want used.</p>
+    ${use('u_bed', 'Bedtimes', 'Used: your bedtime moved 1h 38m later')}
+    ${use('u_rhr', 'Resting heart rate', 'Used: higher after late nights')}
+    ${use('u_steps', 'Steps', 'Used: fewer steps after late nights')}
+    ${use('u_runs', 'Logged runs', 'Used: 1 run in October')}
+    ${use('loc', 'Location', 'Used: distance from GPS')}
+    <ul style="list-style:none;margin:6px 0 0;padding:10px 0 0;border-top:1px solid var(--div);display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.5">
+      <li style="display:flex;gap:10px">${ic.cross}<span><b>Not used:</b> HRV (no clear pattern)</span></li>
+      <li style="display:flex;gap:10px">${ic.lock}<span>Worked out inside the app. Nothing left your account.</span></li>
+    </ul>
+  </fieldset>
+  <fieldset class="card">
+    <legend class="sr">Your controls</legend><h2 class="h15" aria-hidden="true">Your controls</h2>
+    ${sw('train', 'Use my data to improve the AI', 'Off means your data is only used for your own advice.')}
+    ${sw('outside', 'Let me send a week to an outside AI assistant', 'Only when you ask. You\'ll see exactly what is shared first.')}
+    ${sw('loc', 'Location', st.loc ? 'On. Distance comes from GPS.' : 'Off. Distance is estimated from steps.')}
+    <button class="lnk s14" data-act="sheet" data-arg="privacy" aria-haspopup="dialog">Read the privacy policy${ic.chev}</button>
+  </fieldset>
+  <div class="s12m">Advice in this app is general wellness guidance, not medical advice.</div>`;
+  return `<div class="scr"><div class="body"${sheet ? ' inert' : ''}>${body}</div>${sheet}</div>`;
+}
+
 const SCREENS = {
   home: (u) => today(u, 'home', {}),
   p1t: (u, s) => today(u, 'typical', s), p1p: (u, s) => today(u, 'proposed', s),
   p2t: (u, s) => rhrDetail(u, s, false), p2p: (u, s) => rhrDetail(u, s, true),
   p3t: (u) => summary(u), p3p: (u, s) => actionCard(u, s),
   p4t: () => goalTypical(), p4p: (u, s) => goalPlan(u, s),
-  p5t: (u, s) => nudgeTypical(u, s), p5p: (u, s) => nudgeProposed(u, s)
+  p5t: (u, s) => nudgeTypical(u, s), p5p: (u, s) => nudgeProposed(u, s),
+  p1r: (u, s) => todayRevised(u, s), p2r: (u, s) => rhrRevised(u, s), p3r: (u, s) => actionRevised(u, s),
+  p4r: (u, s) => goalRevised(u, s), p5r: (u, s) => nudgeRevised(u, s)
 };
 
 /* =====================================================================
@@ -788,9 +1256,9 @@ const PAIRS = [
     first: 'Apps today', preferred: 'Split',
     said: 'Quick factual nudges, such as being a few hundred steps short, would get him moving, but the change alert suited bigger shifts like bedtime. He preferred my data controls, but wanted timing for each type of notification, an editable list of the data used, a privacy policy link and celebrations.' }
 ];
-const MODES = { today: 'Apps today', proposal: 'My proposal', side: 'Side by side' };
+const MODES = { today: 'Apps today', proposal: 'My proposal', side: 'Side by side', revised: 'Revised' };
 const wide = () => window.matchMedia('(min-width: 900px)').matches;
-const view = { pair: 1, mode: 'side' };
+const view = { pair: 1, mode: 'side', cmp: false };  // cmp: side by side shows my proposal next to revised
 
 function readHash() {
   const q = new URLSearchParams(location.hash.replace(/^#/, ''));
@@ -798,9 +1266,10 @@ function readHash() {
   view.pair = p >= 1 && p <= 5 ? p : 1;
   const m = q.get('mode');
   view.mode = MODES[m] ? m : (wide() ? 'side' : 'today');
+  view.cmp = view.mode === 'side' && q.get('compare') === 'revised';
 }
 function writeHash() {
-  const h = '#pair=' + view.pair + '&mode=' + view.mode;
+  const h = '#pair=' + view.pair + '&mode=' + view.mode + (view.mode === 'side' && view.cmp ? '&compare=revised' : '');
   if (location.hash !== h) history.replaceState(null, '', h);
 }
 
@@ -828,9 +1297,17 @@ function render(announce) {
   document.querySelectorAll('.mode').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === view.mode)));
   const P = PAIRS[view.pair - 1];
   document.getElementById('pair-title').innerHTML = `<span>Pair ${view.pair} ·</span> ${P.short}`;
-  const cols = [];
-  if (view.mode !== 'proposal') cols.push({ key: 'p' + view.pair + 't', label: 'Apps today', cls: '' });
-  if (view.mode !== 'today') cols.push({ key: 'p' + view.pair + 'p', label: 'My proposal', cls: 'prop' });
+  const k = (v) => 'p' + view.pair + v;
+  const T = { key: k('t'), label: 'Apps today', cls: '' };
+  const Pp = { key: k('p'), label: 'My proposal', cls: 'prop' };
+  const R = { key: k('r'), label: 'Revised', cls: 'rev' };
+  const cols = view.mode === 'today' ? [T] : view.mode === 'proposal' ? [Pp] : view.mode === 'revised' ? [R]
+    : view.cmp ? [Pp, R] : [T, Pp];
+  const showsRevised = cols.includes(R);
+  document.getElementById('rev-note').hidden = !showsRevised;
+  const foot = document.getElementById('stage-foot');
+  foot.hidden = view.mode !== 'side';
+  document.getElementById('cmp-toggle').textContent = view.cmp ? 'Back to apps today and my proposal' : 'Compare my proposal with the revised version';
   const stage = document.getElementById('stage');
   stage.className = 'stage ' + (cols.length === 2 ? 'two' : 'one');
   stage.innerHTML = cols.map((c) =>
@@ -843,7 +1320,7 @@ function render(announce) {
     <div><dt>Preferred</dt><dd>${P.preferred}</dd></div>
     <div><dt>What my participant said</dt><dd>${P.said}</dd></div></dl>`;
   if (announce) writeHash();
-  if (announce) document.getElementById('announce').textContent = `Pair ${view.pair}, ${P.short}. ${MODES[view.mode]}.`;
+  if (announce) document.getElementById('announce').textContent = `Pair ${view.pair}, ${P.short}. ${MODES[view.mode]}${view.mode === 'side' ? ': ' + cols.map((c) => c.label.toLowerCase()).join(' and ') : ''}.${showsRevised ? ' Revised after feedback, not yet tested.' : ''}`;
 }
 
 function setPair(p, focusTab) {
@@ -870,6 +1347,7 @@ document.addEventListener('click', (e) => {
   const tab = e.target.closest('.tab');
   if (tab) { setPair(+tab.dataset.pair); return; }
   const mb = e.target.closest('.mode');
+  if (e.target.closest('#cmp-toggle')) { view.cmp = !view.cmp; render(true); document.getElementById('cmp-toggle').focus(); return; }
   if (mb) { view.mode = mb.dataset.mode; render(true); document.querySelector('.mode[data-mode="' + view.mode + '"]').focus(); return; }
   const a = e.target.closest('[data-act]');
   if (!a) return;
@@ -882,10 +1360,11 @@ document.addEventListener('click', (e) => {
     case 'goto':
       setPair(+arg);
       document.getElementById('compare').scrollIntoView({ block: 'start' });
-      focusIn((view.mode === 'proposal' ? 'p' + arg + 'p' : 'p' + arg + 't'), 'button, input');
+      focusIn(document.querySelector('#stage [data-screen]').dataset.screen, 'button, input');
       break;
     case 'info':
-      st.key = arg; paintScreen(key); focusIn(key, '.close'); break;
+      st.key = arg; if (key === 'p1r') { st.cmp = false; st.help = false; }
+      paintScreen(key); focusIn(key, '.close'); break;
     case 'close': {
       const prev = st.key; st.key = null; paintScreen(key);
       focusIn(key, '[data-act="info"][data-arg="' + prev + '"]'); break;
@@ -899,21 +1378,53 @@ document.addEventListener('click', (e) => {
       focusIn(key, st.choice ? '[data-act="choice"][data-arg="none"]' : '[data-act="choice"][data-arg="yes"]'); break;
     case 'feel':
       st.feel = st.feel === arg ? null : arg; paintScreen(key); focusIn(key, '[data-act="feel"][data-arg="' + arg + '"]'); break;
+    /* revised screens */
+    case 'help': st.help = true; paintScreen(key); focusIn(key, '[data-act="helpback"]'); break;
+    case 'helpback': st.help = false; paintScreen(key); focusIn(key, '[data-act="help"]'); break;
+    case 'th': st.th = +arg; paintScreen(key); focusIn(key, '[data-act="th"][data-arg="' + arg + '"]'); break;
+    case 'hintok': st.hintSeen = true; paintScreen(key); focusIn(key, '[data-act="th"][aria-pressed="true"]'); break;
+    case 'sheet':
+      st.sheet = arg;
+      if (arg === 'log') { st.logMin = p4Next(st).min; st.logFeel = null; }
+      paintScreen(key); focusIn(key, '.scrim .close'); break;
+    case 'sheetclose': {
+      const prev = st.sheet; st.sheet = null; paintScreen(key);
+      focusIn(key, '[data-act="sheet"][data-arg="' + prev + '"]'); break;
+    }
+    case 'logmin':
+      st.logMin = Math.min(90, Math.max(5, st.logMin + +arg)); paintScreen(key); focusIn(key, '[data-act="logmin"][data-arg="' + arg + '"]'); break;
+    case 'logfeel':
+      st.logFeel = st.logFeel === arg ? null : arg; paintScreen(key); focusIn(key, '[data-act="logfeel"][data-arg="' + arg + '"]'); break;
+    case 'logsave': {
+      const wasDone = p4Next(st).done1;
+      st.done += 1; st.log.push({ min: st.logMin, feel: st.logFeel });
+      if (st.logFeel) st.feel = st.logFeel;
+      st.sheet = null; paintScreen(key);
+      focusIn(key, '[data-act="sheet"][data-arg="log"]');
+      toast(!wasDone && p4Next(st).done1 ? 'Run saved. Week 1 done!' : 'Run saved'); break;
+    }
+    case 'pause': st.paused = !st.paused; paintScreen(key); focusIn(key, '[data-act="pause"]'); break;
+    case 'longer': st.longer = !st.longer; paintScreen(key); focusIn(key, '[data-act="longer"]'); break;
   }
 });
 document.addEventListener('change', (e) => {
-  const inp = e.target.closest('input[data-set]');
-  if (!inp) return;
-  const key = inp.closest('[data-screen]').dataset.screen;
-  if (inp.type === 'radio') S[key][inp.dataset.set] = +inp.value;
-  else S[key][inp.dataset.set] = inp.checked;
+  const inp = e.target.closest('[data-set]');
+  if (!inp || !inp.closest('[data-screen]')) return;
+  const scr = inp.closest('[data-screen]'), key = scr.dataset.screen, k = inp.dataset.set;
+  if (inp.tagName === 'SELECT') S[key][k] = inp.value;
+  else if (inp.type === 'radio') S[key][k] = +inp.value;
+  else S[key][k] = inp.checked;
+  if (key === 'p5r') {  // revised screen: redraw so "Not used" labels and the two location switches stay in step
+    const sel = '[data-set="' + k + '"]', idx = [...scr.querySelectorAll(sel)].indexOf(inp);
+    paintScreen(key);
+    const again = scr.querySelectorAll(sel)[idx]; if (again) again.focus();
+  }
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     const scr = document.activeElement && document.activeElement.closest('[data-screen]');
-    if (scr && S[scr.dataset.screen] && S[scr.dataset.screen].key) {
-      const c = scr.querySelector('.close'); if (c) { c.click(); e.preventDefault(); }
-    }
+    const esc = scr && (scr.querySelector('.scrim [data-esc]') || scr.querySelector('.scrim .close'));
+    if (esc) { esc.click(); e.preventDefault(); }
     return;
   }
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
