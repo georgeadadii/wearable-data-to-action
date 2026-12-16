@@ -262,7 +262,7 @@ legend.h15{padding:0;margin:0 0 6px}
         </div>
       </div>
       <h3 class="pair-title" id="pair-title"></h3>
-      <p class="rev-note" id="rev-note" hidden>Revised after the 15 December 2026 feedback session. These changes have not been tested with a participant yet.</p>
+      <p class="rev-note" id="rev-note" hidden>Revised after a feedback session on 15 December 2026; not yet tested.</p>
       <div class="stage" id="stage"></div>
       <div class="stage-foot" id="stage-foot" hidden><button class="lnk" id="cmp-toggle"></button></div>
       <div class="caption" id="caption"></div>
@@ -271,7 +271,7 @@ legend.h15{padding:0;margin:0 0 6px}
 
   <footer class="site-foot">
     <p>Synthetic data: user 306 from the Personal Health Insights Agent release (Merrill et al., 2026, Nature Communications, CC BY-NC 4.0). No real person's data is used. General wellness prototype, not medical advice.</p>
-    <p>The screens shown to my participant are under ‘Apps today’ and ‘My proposal’ (tag v1-tested). ‘Revised’ shows the changes made after that session.</p>
+    <p>‘Apps today’ and ‘My proposal’ are unchanged from the version tagged v1-tested. ‘Revised’ was made after a feedback session on 15 December 2026 and has not been tested yet.</p>
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1237,25 +1237,15 @@ const SCREENS = {
    ===================================================================== */
 const PAIRS = [
   { short: 'Explaining a metric', idea: 'Personal context (your own normal range and how to use the number) helps more than a definition.',
-    report: 'Section 2 (understanding did not lead to action) · Appendix E, Figure 5 · Appendix F, Q2–Q3',
-    first: 'Apps today', preferred: 'My proposal',
-    said: 'The definition alone suits a beginner, but the personal card made it click because his own data was the example, and he would rather compare himself with himself than with other people. He missed the “Good to know” comparison and noticed the help-centre link went nowhere.' },
+    report: 'Section 2 (understanding did not lead to action) · Appendix E, Figure 5 · Appendix F, Q2–Q3' },
   { short: 'Looking at a trend', idea: 'Connected insights you can check against the chart beat isolated numbers.',
-    report: 'Section 3 (show the pattern behind each suggestion) · Appendix E, Figure 6 · Appendix F, Q4–Q5',
-    first: 'Apps today', preferred: 'My proposal',
-    said: 'The usual-range band was his favourite feature, and from the late-bedtime markers he worked out that he should go to bed earlier. The coloured dots took a few minutes to understand, he wanted to set his own bedtime threshold, and “Not linked: HRV” was unclear.' },
+    report: 'Section 3 (show the pattern behind each suggestion) · Appendix E, Figure 6 · Appendix F, Q4–Q5' },
   { short: 'Weekly review', idea: 'Specific, evidence-backed actions are acted on; general summaries and tips are not.',
-    report: 'Section 4 and Appendix D (prompt experiment) · Appendix E, Figure 7 · Appendix F, Q6–Q7',
-    first: 'My proposal', preferred: 'My proposal',
-    said: 'He pressed “I’ll try this” without being prompted and liked getting two actions instead of a page of numbers; the summary felt like a spreadsheet with no goal. He would not pay for a summary, but would pay more for goal-based guidance that works like an assistant.' },
+    report: 'Section 4 and Appendix D (prompt experiment) · Appendix E, Figure 7 · Appendix F, Q6–Q7' },
   { short: 'Working towards a goal', idea: 'A plan sized to the time you actually have beats a target and streak.',
-    report: 'Sections 3 and 5 (fit the time the user has; next steps) · Appendix E, Figure 8 · Appendix F, Q8–Q9',
-    first: 'My proposal', preferred: 'My proposal for motivation and planning; Apps today for quick logging',
-    said: 'The plan felt more doable and supportive than a ring showing 0 of 3. He found the numbered week markers confusing, wanted to adjust the plan when away from home, and missed the “Log a run” button and badge.' },
+    report: 'Sections 3 and 5 (fit the time the user has; next steps) · Appendix E, Figure 8 · Appendix F, Q8–Q9' },
   { short: 'Notifications and data', idea: 'Alerts only when something changes, plus clear data controls, build trust.',
-    report: 'Section 3 (data protection and AI) · Appendix E, Figure 9 · Appendix F, Q10',
-    first: 'Apps today', preferred: 'Split',
-    said: 'Quick factual nudges, such as being a few hundred steps short, would get him moving, but the change alert suited bigger shifts like bedtime. He preferred my data controls, but wanted timing for each type of notification, an editable list of the data used, a privacy policy link and celebrations.' }
+    report: 'Section 3 (data protection and AI) · Appendix E, Figure 9 · Appendix F, Q10' }
 ];
 const MODES = { today: 'Apps today', proposal: 'My proposal', side: 'Side by side', revised: 'Revised' };
 const wide = () => window.matchMedia('(min-width: 900px)').matches;
@@ -1317,11 +1307,9 @@ function render(announce) {
   document.getElementById('caption').innerHTML = `<dl>
     <div><dt>Idea tested</dt><dd>${P.idea}</dd></div>
     <div><dt>In the report</dt><dd>${P.report}</dd></div>
-    <div><dt>Shown first</dt><dd>${P.first}</dd></div>
-    <div><dt>Preferred</dt><dd>${P.preferred}</dd></div>
-    <div><dt>What my participant said</dt><dd>${P.said}</dd></div></dl>`;
+    <div><dt>Participant feedback</dt><dd>Summarised in the report (Appendix F). Not published here.</dd></div></dl>`;
   if (announce) writeHash();
-  if (announce) document.getElementById('announce').textContent = `Pair ${view.pair}, ${P.short}. ${MODES[view.mode]}${view.mode === 'side' ? ': ' + cols.map((c) => c.label.toLowerCase()).join(' and ') : ''}.${showsRevised ? ' Revised after feedback, not yet tested.' : ''}`;
+  if (announce) document.getElementById('announce').textContent = `Pair ${view.pair}, ${P.short}. ${MODES[view.mode]}${view.mode === 'side' ? ': ' + cols.map((c) => c.label.toLowerCase()).join(' and ') : ''}.${showsRevised ? ' Revised after a feedback session, not yet tested.' : ''}`;
 }
 
 function setPair(p, focusTab) {
